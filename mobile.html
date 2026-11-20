@@ -1,0 +1,3775 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/>
+  <title>LMS - Blue-Collar Micro-Learning Platform</title>
+  
+  <!-- Google Fonts: Space Grotesk & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+
+  <!-- React 18 & Babel Standalone -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "brand-primary": "#5B4CFF",
+            "brand-primary-light": "#7A5CFF",
+            "brand-primary-glow": "rgba(91, 76, 255, 0.35)",
+            "brand-verified": "#00D084",
+            "brand-alert": "#FF6B35",
+            "brand-gold": "#FFB86B",
+            
+            // Surfaces
+            "surface-dark": "#12131D",
+            "surface-dark-card": "#1E1F29",
+            "surface-dark-elevated": "#282934",
+            "surface-dark-border": "#33343F",
+            
+            "surface-light": "#F8F9FE",
+            "surface-light-card": "#FFFFFF",
+            "surface-light-elevated": "#EDEFFC",
+            "surface-light-border": "#E2E4F2",
+            
+            // Stitch Mappings
+            "stitch-bg": "#12131D",
+            "stitch-card": "#1E1F29",
+            "stitch-purple": "#6C5CE7",
+            "stitch-green": "#01F5A0",
+            "stitch-yellow": "#FFB86B"
+          },
+          fontFamily: {
+            headline: ["Space Grotesk", "sans-serif"],
+            body: ["Plus Jakarta Sans", "sans-serif"]
+          },
+          borderRadius: {
+            "20": "20px"
+          },
+          boxShadow: {
+            "neon-purple": "0 8px 28px rgba(91, 76, 255, 0.35)",
+            "neon-green": "0 6px 20px rgba(0, 208, 132, 0.35)",
+            "neon-orange": "0 6px 20px rgba(255, 107, 53, 0.35)",
+            "glass": "0 8px 32px 0 rgba(0, 0, 0, 0.37)"
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Canvas Confetti for Gamified Achievements -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    
+    ::-webkit-scrollbar {
+      display: none;
+      width: 0px;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Glassmorphic panels */
+    .glass-dark {
+      background: rgba(30, 31, 41, 0.85);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    
+    .glass-light {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(91, 76, 255, 0.12);
+    }
+
+    /* Holographic card effect */
+    .holo-card {
+      background: linear-gradient(135deg, rgba(91, 76, 255, 0.35) 0%, rgba(30, 31, 41, 0.95) 50%, rgba(1, 245, 160, 0.25) 100%);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .holo-shimmer {
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent 40%, rgba(255, 255, 255, 0.18) 50%, transparent 60%);
+      transform: rotate(35deg);
+      pointer-events: none;
+      animation: shimmerPass 6s infinite ease-in-out;
+    }
+
+    @keyframes shimmerPass {
+      0% { transform: translateY(-100%) rotate(35deg); }
+      50% { transform: translateY(100%) rotate(35deg); }
+      100% { transform: translateY(-100%) rotate(35deg); }
+    }
+
+    /* Soundwave animation for low literacy audio readout */
+    .soundwave-bar {
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      margin: 0 1.5px;
+      background: #00D084;
+      border-radius: 3px;
+      animation: soundwave 1s ease-in-out infinite;
+    }
+    .soundwave-bar:nth-child(2) { animation-delay: 0.2s; height: 16px; }
+    .soundwave-bar:nth-child(3) { animation-delay: 0.4s; height: 9px; }
+    .soundwave-bar:nth-child(4) { animation-delay: 0.6s; height: 14px; }
+
+    @keyframes soundwave {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+
+    /* Vertical scroll snap for Shorts */
+    .shorts-container {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      height: 100%;
+    }
+    .short-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: 100%;
+    }
+
+    .mat-icon {
+      font-family: 'Material Symbols Outlined';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-[#F8F9FE] text-slate-900 dark:bg-[#0B0C14] dark:text-[#E2E1F0] antialiased selection:bg-brand-primary selection:text-white min-h-screen">
+  <div id="root"></div>
+
+  <!-- Application Script -->
+  <script type="text/babel">
+
+
+    const { useState, useEffect, useRef, useMemo } = React;
+
+        // Persistent User Registry & Data Isolation Engine
+    const USER_REGISTRY_KEY = 'LMS_USER_DB_V2';
+
+    const SEED_USERS = {
+      "9876543210": {
+        name: "Rahul Sharma",
+        initials: "RS",
+        phone: "9876543210",
+        trade: "Electrician",
+        tradeId: "electrician",
+        idNumber: "#LMS-IND-88219",
+        city: "Delhi NCR",
+        level: "NSQF L4 Certified",
+        xp: 2450,
+        xpMax: 3000,
+        streak: 5,
+        safetyScore: 98,
+        hours: 142,
+        activeCourse: {
+          id: "track-electrical",
+          title: "Industrial MCB & 3-Phase Wiring Diagnostics",
+          moduleCurrent: 4,
+          moduleTotal: 6,
+          moduleTitle: "Earthing Pit Resistance & Arc Flash Rules",
+          progress: 75
+        },
+        trackProgress: {
+          'track-safety': 80,
+          'track-electric': 75,
+          'track-logistics': 40,
+          'track-construction': 25,
+          'track-finance': 90
+        },
+        badges: [
+          { id: 'arc', name: 'Arc Flash Hero', icon: 'electric_bolt', level: 'Grade A', date: 'Nov 2026' },
+          { id: 'pass', name: 'PASS Fire Extinguisher', icon: 'fire_extinguisher', level: 'Certified', date: 'Oct 2026' },
+          { id: 'ppe', name: '100% PPE Streak', icon: 'hard_hat', level: '15 Days', date: 'Nov 2026' },
+          { id: 'esic', name: 'Digital Wage & PF', icon: 'account_balance_wallet', level: 'Verified', date: 'Sep 2026' }
+        ]
+      },
+      "9876543211": {
+        name: "Priya Das",
+        initials: "PD",
+        phone: "9876543211",
+        trade: "Plumber",
+        tradeId: "plumber",
+        idNumber: "#LMS-IND-54120",
+        city: "Bengaluru",
+        level: "NSQF L2 Certified",
+        xp: 1150,
+        xpMax: 2000,
+        streak: 3,
+        safetyScore: 95,
+        hours: 58,
+        activeCourse: {
+          id: "track-plumbing",
+          title: "Commercial Pipe Fitting & Hydrostatic Testing",
+          moduleCurrent: 2,
+          moduleTotal: 5,
+          moduleTitle: "PPR-C Hot Water Fusion & Joint Inspection",
+          progress: 40
+        },
+        trackProgress: {
+          'track-safety': 60,
+          'track-electric': 40,
+          'track-logistics': 15,
+          'track-construction': 10,
+          'track-finance': 50
+        },
+        badges: [
+          { id: 'plumb', name: 'Zero-Leak Specialist', icon: 'plumbing', level: 'Grade B', date: 'Oct 2026' },
+          { id: 'ppe', name: 'Site PPE Compliance', icon: 'hard_hat', level: 'Verified', date: 'Nov 2026' }
+        ]
+      },
+      "9876543212": {
+        name: "Amit Kumar",
+        initials: "AK",
+        phone: "9876543212",
+        trade: "Warehouse Picker",
+        tradeId: "warehouse",
+        idNumber: "#LMS-IND-32910",
+        city: "Mumbai",
+        level: "NSQF L2 Certified",
+        xp: 850,
+        xpMax: 2000,
+        streak: 2,
+        safetyScore: 92,
+        hours: 44,
+        activeCourse: {
+          id: "track-warehouse",
+          title: "Forklift Safety, Order Picking & Barcode SOP",
+          moduleCurrent: 1,
+          moduleTotal: 5,
+          moduleTitle: "Pallet Jack Balancing & Barcode Scanner Setup",
+          progress: 20
+        },
+        trackProgress: {
+          'track-safety': 50,
+          'track-electric': 20,
+          'track-logistics': 65,
+          'track-construction': 10,
+          'track-finance': 40
+        },
+        badges: [
+          { id: 'forklift', name: 'Safe Material Handling', icon: 'inventory_2', level: 'Certified', date: 'Sep 2026' }
+        ]
+      }
+    };
+
+    function getStoredUsers() {
+      try {
+        const raw = localStorage.getItem(USER_REGISTRY_KEY);
+        if (!raw) {
+          localStorage.setItem(USER_REGISTRY_KEY, JSON.stringify(SEED_USERS));
+          return { ...SEED_USERS };
+        }
+        const parsed = JSON.parse(raw);
+        // Ensure seeds are present
+        let updated = false;
+        for (const [k, v] of Object.entries(SEED_USERS)) {
+          if (!parsed[k]) {
+            parsed[k] = v;
+            updated = true;
+          } else if (!parsed[k].trackProgress) {
+            parsed[k].trackProgress = v.trackProgress;
+            updated = true;
+          }
+        }
+        if (updated) {
+          localStorage.setItem(USER_REGISTRY_KEY, JSON.stringify(parsed));
+        }
+        return parsed;
+      } catch (e) {
+        return { ...SEED_USERS };
+      }
+    }
+
+    function saveUserToDB(userObj) {
+      try {
+        const db = getStoredUsers();
+        const phoneKey = (userObj.phone || '').replace(/[^0-9]/g, '').slice(-10);
+        if (phoneKey) {
+          db[phoneKey] = userObj;
+          localStorage.setItem(USER_REGISTRY_KEY, JSON.stringify(db));
+        }
+      } catch (e) {
+        console.error('Error saving user to DB', e);
+      }
+    }
+
+    function findUserByPhone(phone) {
+      const db = getStoredUsers();
+      const phoneKey = (phone || '').replace(/[^0-9]/g, '').slice(-10);
+      return db[phoneKey] || null;
+    }
+
+    function getUserTrackProgress(user, trackId) {
+      if (!user || !user.trackProgress) return 0;
+      const val = user.trackProgress[trackId];
+      return typeof val === 'number' ? val : 0;
+    }
+
+    // Trade-Specific Primary Course Mapping
+    const TRADE_COURSE_MAP = {
+      electrician: {
+        id: "track-electrical",
+        title: "Industrial MCB & 3-Phase Wiring Diagnostics",
+        moduleCurrent: 1,
+        moduleTotal: 6,
+        moduleTitle: "Earthing Pit Resistance & Arc Flash Rules",
+        progress: 0
+      },
+      plumber: {
+        id: "track-plumbing",
+        title: "Commercial Pipe Fitting & Hydrostatic Testing",
+        moduleCurrent: 1,
+        moduleTotal: 5,
+        moduleTitle: "PPR-C Hot Water Fusion & Joint Inspection",
+        progress: 0
+      },
+      warehouse: {
+        id: "track-warehouse",
+        title: "Forklift Safety, Order Picking & Barcode SOP",
+        moduleCurrent: 1,
+        moduleTotal: 5,
+        moduleTitle: "Pallet Jack Balancing & Barcode Scanner Setup",
+        progress: 0
+      },
+      welder: {
+        id: "track-welder",
+        title: "MIG/TIG Shielding Gas & Arc Flash Prevention",
+        moduleCurrent: 1,
+        moduleTotal: 6,
+        moduleTitle: "Electrode Angle, Gas Flow Rate & Shielding",
+        progress: 0
+      },
+      mason: {
+        id: "track-mason",
+        title: "Concrete Mix Ratios & Seismic Brick Bonding",
+        moduleCurrent: 1,
+        moduleTotal: 5,
+        moduleTitle: "Slump Cone Test & Mortar Thickness Verification",
+        progress: 0
+      },
+      delivery: {
+        id: "track-delivery",
+        title: "Two-Wheeler Defensive Riding & Package Care",
+        moduleCurrent: 1,
+        moduleTotal: 4,
+        moduleTitle: "Emergency Braking & High-Value Delivery Protocol",
+        progress: 0
+      }
+    };
+
+    // Supported Indian Languages
+    const LANGUAGES = [
+      { code: 'hi', name: 'Hindi', native: 'हिन्दी', region: 'भारत', flag: '🇮🇳' },
+      { code: 'en', name: 'English', native: 'English', region: 'India / Global', flag: '🌐' },
+      { code: 'te', name: 'Telugu', native: 'తెలుగు', region: 'AP • TS', flag: '🏛️' },
+      { code: 'ta', name: 'Tamil', native: 'தமிழ்', region: 'TN', flag: '🌊' },
+      { code: 'mr', name: 'Marathi', native: 'मराठी', region: 'MH', flag: '🏰' },
+      { code: 'bn', name: 'Bengali', native: 'বাংলা', region: 'WB', flag: '🐯' },
+      { code: 'kn', name: 'Kannada', native: 'ಕನ್ನಡ', region: 'KA', flag: '🌲' }
+    ];
+
+    // Multilingual UI Dictionary
+    const I18N = {
+      en: {
+        appName: "LMS",
+        tagline: "Blue-Collar Micro-Learning Platform • Learn Skills in 60s",
+        verifiedTag: "100% Free Govt & Industry Certified",
+        navHome: "Home",
+        navShorts: "Shorts",
+        navCourses: "Skill Tracks",
+        navWallet: "Skill Passport",
+        navJobs: "Jobs & Badges",
+        chooseLang: "Choose Your Language",
+        tapToPick: "Tap to select",
+        selectTrade: "Select Your Trade",
+        mobileInput: "Mobile Number",
+        enterOtp: "Enter 4-Digit OTP",
+        getOtp: "Send OTP",
+        verifyOtp: "Sign In & Enter LMS",
+        demoLogin: "Explore Demo Mode",
+        resendOtp: "Resend Code",
+        otpSentTo: "OTP sent to +91",
+        welcomeBack: "Welcome back",
+        streakDays: "Days Streak",
+        xpPoints: "XP Points",
+        continueLearning: "Continue Learning",
+        skillTracks: "Skill Tracks by Trade",
+        viewAll: "View All",
+        audioInstruction: "Tap to listen in",
+        bonusTitle: "Skill Bonus Expires in 3d",
+        bonusDesc: "Earn ₹500 Bonus upon passing Level 4 Safety Exam!",
+        verifiedBadge: "Verified Worker",
+        nsqfLevel: "NSQF Level 4 Certified",
+        safetyScore: "Safety Score",
+        experienceHrs: "Experience",
+        validity: "Validity",
+        scanVerify: "Instant On-Site QR Verification",
+        scanDesc: "Scan on-site by site safety engineer or contractor to verify credentials.",
+        earnedBadges: "Earned Skill Badges",
+        downloadCard: "Download Worker Card (PNG/PDF)",
+        shareWhatsApp: "Share on WhatsApp",
+        copyLink: "Copy Verification Link",
+        takeQuiz: "Take 1-Question Quick Quiz",
+        winXp: "Win +20 XP • Test Safety Rule",
+        startQuiz: "START",
+        sopCards: "Standard Operating Procedures (SOP)",
+        visualQuiz: "Picture-Based Visual Assessment",
+        safetyChecklist: "Site Visual Checklist",
+        applyNow: "1-Tap Apply with QR Badge",
+        topHiring: "Top Hiring Partners for Certified Workers",
+        avgSalary: "Avg. Certified Salary",
+        
+        // Auth terms in pure English
+        authExistingTab: "Existing Worker (Sign In)",
+        authNewTab: "✨ New Worker (Sign Up)",
+        authSignInTitle: "Worker Sign In",
+        authSignInSubtitle: "Enter your registered 10-digit mobile number for OTP access.",
+        authRegTitle: "New Worker Registration",
+        authRegSubtitle: "Create your personalized Digital Skill Passport (+100 XP Welcome Bonus!)",
+        fullNameLabel: "Worker Full Name",
+        fullNamePlaceholder: "e.g. Ramesh Kumar",
+        mobileLabel: "Registered Mobile Number",
+        mobilePlaceholder: "Enter 10-digit mobile number",
+        otpLabel: "4-Digit OTP",
+        tradeLabel: "Select Your Trade",
+        expLabel: "Experience Level",
+        cityLabel: "Work Location / City",
+        consentText: "I consent to link my verified skill badges with Skill India Digital & NSQF registry.",
+        createAccountBtn: "🚀 Create Account & Start Learning (+100 XP)",
+        noAccountRegisterLink: "Don't have an account? Click here to Register as a New Worker →",
+        alreadyAccountLoginLink: "Already registered? Click here to Sign In →"
+      },
+      hi: {
+        appName: "LMS",
+        tagline: "हुनर बदलो, ज़िंदगी बदलो • 60 सेकंड में कौशल सीखें",
+        verifiedTag: "100% निशुल्क सरकारी व उद्योग प्रमाणित",
+        navHome: "होम",
+        navShorts: "शॉर्ट्स",
+        navCourses: "कौशल ट्रैक",
+        navWallet: "स्किल पासपोर्ट",
+        navJobs: "नौकरियां व बैज",
+        chooseLang: "अपनी भाषा चुनें",
+        tapToPick: "चुनने के लिए टैप करें",
+        selectTrade: "अपना व्यवसाय (ट्रेड) चुनें",
+        mobileInput: "मोबाइल नंबर",
+        enterOtp: "4-अंकों का OTP दर्ज करें",
+        getOtp: "ओ.टी.पी भेजें",
+        verifyOtp: "ओटीपी सत्यापित करें",
+        demoLogin: "डेमो कुशल वर्कर मोड (1-टैप)",
+        resendOtp: "कोड फिर से भेजें",
+        otpSentTo: "ओटीपी भेजा गया +91",
+        welcomeBack: "नमस्ते",
+        streakDays: "लगातार दिन",
+        xpPoints: "एक्सपी पॉइंट्स",
+        continueLearning: "सिखना जारी रखें",
+        skillTracks: "व्यवसाय अनुसार कौशल पथ",
+        viewAll: "सभी देखें",
+        audioInstruction: "ऑडियो सुनने के लिए टैप करें",
+        bonusTitle: "कौशल बोनस 3 दिन में समाप्त",
+        bonusDesc: "लेवल 4 सुरक्षा परीक्षा पास करने पर ₹500 नकद बोनस पाएं!",
+        verifiedBadge: "प्रमाणित कुशल कार्यकर्ता",
+        nsqfLevel: "NSQF स्तर 4 प्रमाणित",
+        safetyScore: "सुरक्षा स्कोर",
+        experienceHrs: "कार्य अनुभव",
+        validity: "वैधता",
+        scanVerify: "साइट पर तत्काल QR सत्यापन",
+        scanDesc: "साइट सेफ्टी इंजीनियर या ठेकेदार द्वारा ऑन-साइट स्कैन कर सत्यापन करें।",
+        earnedBadges: "अर्जित कौशल बैज",
+        downloadCard: "वर्कर कार्ड डाउनलोड करें (PNG/PDF)",
+        shareWhatsApp: "व्हाट्सएप पर शेयर करें",
+        copyLink: "सत्यापन लिंक कॉपी करें",
+        takeQuiz: "1-प्रश्न त्वरित क्विज़ लें",
+        winXp: "जीतें +20 XP • सुरक्षा नियम जांचें",
+        startQuiz: "शुरू करें",
+        sopCards: "मानक संचालन प्रक्रिया (SOP)",
+        visualQuiz: "चित्र आधारित दृश्य मूल्यांकन",
+        safetyChecklist: "साइट सुरक्षा चेकलिस्ट",
+        applyNow: "QR कार्ड से 1-टैप आवेदन करें",
+        topHiring: "प्रमाणित कामगारों के लिए प्रमुख नौकरियां",
+        avgSalary: "औसत प्रमाणित वेतन",
+        authExistingTab: "मौजूदा कार्यकर्ता (लॉगिन)",
+        authNewTab: "✨ नया कार्यकर्ता (पंजीकरण)",
+        authSignInTitle: "कामगार लॉगिन",
+        authSignInSubtitle: "ओटीपी एक्सेस के लिए अपना 10 अंकों का मोबाइल नंबर दर्ज करें।",
+        authRegTitle: "नया कार्यकर्ता पंजीकरण",
+        authRegSubtitle: "अपना डिजिटल स्किल पासपोर्ट बनाएं (+100 XP वेलकम बोनस!)",
+        fullNameLabel: "पूरा नाम",
+        fullNamePlaceholder: "उदा. रमेश कुमार / प्रिया दास",
+        mobileLabel: "पंजीकृत मोबाइल नंबर",
+        mobilePlaceholder: "10 अंकों का मोबाइल नंबर दर्ज करें",
+        otpLabel: "4-अंकों का OTP",
+        tradeLabel: "अपना व्यवसाय (ट्रेड) चुनें",
+        expLabel: "कार्य अनुभव",
+        cityLabel: "कार्य स्थल / शहर",
+        consentText: "मैं स्किल इंडिया डिजिटल और एनएसक्यूएफ रजिस्ट्री से अपने कौशल बैज जोड़ने की सहमति देता हूं।",
+        createAccountBtn: "🚀 खाता बनाएं व शुरू करें (+100 XP)",
+        noAccountRegisterLink: "खाता नहीं है? नया कार्यकर्ता पंजीकरण करने के लिए यहां क्लिक करें →",
+        alreadyAccountLoginLink: "पहले से पंजीकृत हैं? लॉगिन करने के लिए यहां क्लिक करें →",
+      },
+      te: {
+        appName: "LMS",
+        tagline: "నైపుణ్యం మార్చండి, జీవితం మార్చండి • 60 సెకన్లలో నేర్చుకోండి",
+        verifiedTag: "100% ఉచిత ప్రభుత్వ & పరిశ్రమ ధృవీకరణ",
+        navHome: "హోమ్",
+        navShorts: "షార్ట్స్",
+        navCourses: "నైపుణ్యాలు",
+        navWallet: "స్కిల్ పాస్‌పోర్ట్",
+        navJobs: "ఉద్యోగాలు",
+        chooseLang: "మీ భాషను ఎంచుకోండి",
+        tapToPick: "ఎంచుకోవడానికి నొక్కండి",
+        selectTrade: "మీ వృత్తిని ఎంచుకోండి",
+        mobileInput: "మొబైల్ నంబర్",
+        enterOtp: "4-అంకెల OTP ని నమోదు చేయండి",
+        getOtp: "OTP ని పొందండి",
+        verifyOtp: "ధృవీకరించండి",
+        demoLogin: "డెమో వర్కర్ మోడ్ (1-ట్యాప్)",
+        resendOtp: "మళ్లీ పంపండి",
+        otpSentTo: "OTP పంపబడింది +91",
+        welcomeBack: "నమస్కారం",
+        streakDays: "రోజుల స్ట్రీక్",
+        xpPoints: "XP పాయింట్లు",
+        continueLearning: "నేర్చుకోవడం కొనసాగించండి",
+        skillTracks: "వృత్తి నైపుణ్య మార్గాలు",
+        viewAll: "అన్నీ చూడండి",
+        audioInstruction: "వినడానికి నొక్కండి",
+        bonusTitle: "నైపుణ్య బోనస్",
+        bonusDesc: "లెవల్ 4 పరీక్షలో ఉత్తీర్ణులైతే ₹500 బోనస్ పొందండి!",
+        verifiedBadge: "ధృవీకరించబడిన కార్మికుడు",
+        nsqfLevel: "NSQF లెవల్ 4 సర్టిఫైడ్",
+        safetyScore: "భద్రతా స్కోర్",
+        experienceHrs: "అనుభవం",
+        validity: "చెల్లుబాటు",
+        scanVerify: "ఆన్-సైట్ QR ధృవీకరణ",
+        scanDesc: "సైట్ ఇంజనీర్ లేదా కాంట్రాక్టర్ ద్వారా తనిఖీ చేయండి.",
+        earnedBadges: "నైపుణ్య బ్యాడ్జ్‌లు",
+        downloadCard: "కార్డ్ డౌన్‌లోడ్ చేయండి",
+        shareWhatsApp: "WhatsApp లో షేర్ చేయండి",
+        copyLink: "లింక్ కాపీ చేయండి",
+        takeQuiz: "త్వరిత క్విజ్ తీసుకోండి",
+        winXp: "+20 XP గెలవండి",
+        startQuiz: "ప్రారంభించండి",
+        sopCards: "SOP నియమాలు",
+        visualQuiz: "చిత్రాల ఆధారిత క్విజ్",
+        safetyChecklist: "భద్రతా చెక్‌లిస్ట్",
+        applyNow: "QR తో సులభంగా దరఖాస్తు చేసుకోండి",
+        topHiring: "ఉత్తమ ఉద్యోగావకాశాలు",
+        avgSalary: "సగటు వేతనం"
+      },
+      ta: {
+        appName: "LMS",
+        tagline: "திறனை மாற்றுங்கள், வாழ்வை மாற்றுங்கள் • 60 நொடிகளில் கற்கலாம்",
+        verifiedTag: "100% இலவச அரசு & தொழில்துறை சான்றிதழ்",
+        navHome: "முகப்பு",
+        navShorts: "குறும் படங்கள்",
+        navCourses: "பாடநெறிகள்",
+        navWallet: "திறன் பாஸ்போர்ட்",
+        navJobs: "வேலைகள்",
+        chooseLang: "உங்கள் மொழியைத் தேர்வுசெய்க",
+        tapToPick: "தேர்வு செய்ய தட்டவும்",
+        selectTrade: "உங்கள் தொழிலைத் தேர்ந்தெடுக்கவும்",
+        mobileInput: "கைபேசி எண்",
+        enterOtp: "4-இலக்க OTP-ஐ உள்ளிடவும்",
+        getOtp: "OTP பெறுக",
+        verifyOtp: "சரிபார்க்கவும்",
+        demoLogin: "மாதிரி பணியாளர் முறை (1-தட்டு)",
+        resendOtp: "மீண்டும் அனுப்புக",
+        otpSentTo: "OTP அனுப்பப்பட்டது +91",
+        welcomeBack: "வணக்கம்",
+        streakDays: "தொடர் நாட்கள்",
+        xpPoints: "XP புள்ளிகள்",
+        continueLearning: "தொடர்ந்து கற்கவும்",
+        skillTracks: "தொழில்சார் திறன் வழிகள்",
+        viewAll: "அனைத்தும் காண்க",
+        audioInstruction: "கேட்க தட்டவும்",
+        bonusTitle: "திறன் ஊக்கத்தொகை",
+        bonusDesc: "நிலை 4 தேர்வில் தேர்ச்சி பெற்று ₹500 ஊக்கத்தொகை வெல்லுங்கள்!",
+        verifiedBadge: "சான்றளிக்கப்பட்ட பணியாளர்",
+        nsqfLevel: "NSQF நிலை 4 சான்றிதழ்",
+        safetyScore: "பாதுகாப்பு மதிப்பெண்",
+        experienceHrs: "அனுபவம்",
+        validity: "செல்லுபடியாகும் காலம்",
+        scanVerify: "தளத்தில் உடனடி QR சரிபார்ப்பு",
+        scanDesc: "தள பாதுகாப்பு பொறியாளர் மூலம் சரிபார்க்கவும்.",
+        earnedBadges: "பெற்ற பேட்ஜ்கள்",
+        downloadCard: "கார்டை பதிவிறக்கவும்",
+        shareWhatsApp: "WhatsApp-ல் பகிரவும்",
+        copyLink: "இணைப்பை நகலெடுக்கவும்",
+        takeQuiz: "வினாடி வினா விடை கொடு",
+        winXp: "+20 XP வெல்லுங்கள்",
+        startQuiz: "தொடங்கு",
+        sopCards: "SOP செயல்முறை",
+        visualQuiz: "பட அடிப்படையிலான வினாடி வினா",
+        safetyChecklist: "பாதுகாப்பு சரிபார்ப்பு பட்டியல்",
+        applyNow: "QR மூலம் உடனே விண்ணப்பிக்கவும்",
+        topHiring: "முக்கிய வேலை வாய்ப்புகள்",
+        avgSalary: "சராசரி ஊதியம்"
+      },
+      mr: {
+        appName: "LMS",
+        tagline: "कौशल्य बदला, जीवन बदला • 60 सेकंदात शिका",
+        verifiedTag: "100% मोफत शासन व उद्योग प्रमाणित",
+        navHome: "मुख्यपृष्ठ",
+        navShorts: "शॉर्ट्स",
+        navCourses: "कौशल्य ट्रॅक",
+        navWallet: "कौशल्य पासपोर्ट",
+        navJobs: "नोकऱ्या",
+        chooseLang: "तुमची भाषा निवडा",
+        tapToPick: "निवडण्यासाठी टॅप करा",
+        selectTrade: "तुमचा व्यवसाय निवडा",
+        mobileInput: "मोबाइल क्रमांक",
+        enterOtp: "४-अंकी OTP टाका",
+        getOtp: "OTP पाठवा",
+        verifyOtp: "सत्यापित करा",
+        demoLogin: "डेमो कामगार मोड (१-टॅप)",
+        resendOtp: "पुन्हा पाठवा",
+        otpSentTo: "OTP पाठवला +91",
+        welcomeBack: "नमस्ते",
+        streakDays: "सलग दिवस",
+        xpPoints: "XP गुण",
+        continueLearning: "शिकणे चालू ठेवा",
+        skillTracks: "व्यवसायानुसार कौशल्य मार्ग",
+        viewAll: "सर्व पहा",
+        audioInstruction: "ऐकण्यासाठी टॅप करा",
+        bonusTitle: "कौशल्य बोनस",
+        bonusDesc: "सुरक्षा परीक्षा उत्तीर्ण झाल्यास ₹५०० रोख बोनस मिळवा!",
+        verifiedBadge: "प्रमाणित कामगार",
+        nsqfLevel: "NSQF स्तर ४ प्रमाणित",
+        safetyScore: "सुरक्षा स्कोअर",
+        experienceHrs: "अनुभव",
+        validity: "वैधता",
+        scanVerify: "साइटवर तात्काळ QR पडताळणी",
+        scanDesc: "सुरक्षा अभियंता किंवा कंत्राटदाराद्वारे तपासा.",
+        earnedBadges: "मिळालेले बॅज",
+        downloadCard: "कार्ड डाउनलोड करा",
+        shareWhatsApp: "WhatsApp वर पाठवा",
+        copyLink: "लिंक कॉपी करा",
+        takeQuiz: "क्विझ सोडवा",
+        winXp: "+20 XP मिळवा",
+        startQuiz: "सुरू करा",
+        sopCards: "SOP नियमावली",
+        visualQuiz: "चित्राधारित मूल्यमापन",
+        safetyChecklist: "सुरक्षा चेकलिस्ट",
+        applyNow: "QR द्वारे अर्ज करा",
+        topHiring: "प्रमुख नोकरीच्या संधी",
+        avgSalary: "सरासरी वेतन"
+      },
+      bn: {
+        appName: "LMS",
+        tagline: "দক্ষতা বদলান, জীবন বদলান • ৬০ সেকেন্ডে শিখুন",
+        verifiedTag: "১০০% বিনামূল্যে সরকারি ও শিল্প স্বীকৃত",
+        navHome: "হোম",
+        navShorts: "শর্টস",
+        navCourses: "স্কিল ট্র্যাক",
+        navWallet: "স্কিল পাসপোর্ট",
+        navJobs: "চাকরি ও ব্যাজ",
+        chooseLang: "আপনার ভাষা বেছে নিন",
+        tapToPick: "বেছে নিতে ট্যাপ করুন",
+        selectTrade: "আপনার পেশা বেছে নিন",
+        mobileInput: "মোবাইল নম্বর",
+        enterOtp: "৪-সংখ্যার OTP দিন",
+        getOtp: "OTP পাঠান",
+        verifyOtp: "যাচাই করুন",
+        demoLogin: "ডেমো কর্মী মোড (১-ট্যাপ)",
+        resendOtp: "পুনরায় পাঠান",
+        otpSentTo: "OTP পাঠানো হয়েছে +91",
+        welcomeBack: "নমস্কার",
+        streakDays: "ধারাবাহিক দিন",
+        xpPoints: "XP পয়েন্ট",
+        continueLearning: "শেখা চালিয়ে যান",
+        skillTracks: "পেশাভিত্তিক দক্ষতা ট্র্যাক",
+        viewAll: "সব দেখুন",
+        audioInstruction: "শোনার জন্য ট্যাপ করুন",
+        bonusTitle: "স্কিল বোনাস",
+        bonusDesc: "লেভেল ৪ পরীক্ষায় পাশ করলে ₹৫০০ বোনাস পান!",
+        verifiedBadge: "প্রত্যয়িত কর্মী",
+        nsqfLevel: "NSQF লেভেল ৪ সার্টিফাইড",
+        safetyScore: "নিরাপত্তা স্কোর",
+        experienceHrs: "অভিজ্ঞতা",
+        validity: "মেয়াদ",
+        scanVerify: "অন-সাইট QR যাচাইকরণ",
+        scanDesc: "সাইট ইঞ্জিনিয়ার বা ঠিকাদার দ্বারা যাচাই করুন।",
+        earnedBadges: "অর্জিত ব্যাজ",
+        downloadCard: "কার্ড ডাউনলোড করুন",
+        shareWhatsApp: "হোয়াটসঅ্যাপে শেয়ার করুন",
+        copyLink: "লিঙ্ক কপি করুন",
+        takeQuiz: "কুইজ দিন",
+        winXp: "+২০ XP জিতুন",
+        startQuiz: "শুরু করুন",
+        sopCards: "SOP নির্দেশিকা",
+        visualQuiz: "ছবি ভিত্তিক মূল্যায়ন",
+        safetyChecklist: "নিরাপত্তা চেকলিস্ট",
+        applyNow: "QR দিয়ে আবেদন করুন",
+        topHiring: "শীর্ষ চাকরির সুযোগ",
+        avgSalary: "গড় বেতন"
+      },
+      kn: {
+        appName: "LMS",
+        tagline: "ಕೌಶಲ್ಯ ಬದಲಾಯಿಸಿ, ಬದುಕು ಬದಲಾಯಿಸಿ • 60 ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಕಲಿಯಿರಿ",
+        verifiedTag: "100% ಉಚಿತ ಸರ್ಕಾರಿ ಮತ್ತು ಕೈಗಾರಿಕಾ ಪ್ರಮಾಣೀಕೃತ",
+        navHome: "ಮುಖಪುಟ",
+        navShorts: "ಶಾರ್ಟ್ಸ್",
+        navCourses: "ಕೋರ್ಸ್‌ಗಳು",
+        navWallet: "ಸ್ಕಿಲ್ ಪಾಸ್‌ಪೋರ್ಟ್",
+        navJobs: "ಉದ್ಯೋಗಗಳು",
+        chooseLang: "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+        tapToPick: "ಆಯ್ಕೆ ಮಾಡಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+        selectTrade: "ನಿಮ್ಮ ವೃತ್ತಿಯನ್ನು ಆರಿಸಿ",
+        mobileInput: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
+        enterOtp: "4-ಅಂಕಿಯ OTP ನಮೂದಿಸಿ",
+        getOtp: "OTP ಪಡೆಯಿರಿ",
+        verifyOtp: "ದೃಢೀಕರಿಸಿ",
+        demoLogin: "ಡೆಮೊ ವರ್ಕರ್ ಮೋಡ್ (1-ಟ್ಯಾಪ್)",
+        resendOtp: "ಮತ್ತೆ ಕಳುಹಿಸಿ",
+        otpSentTo: "OTP ಕಳುಹಿಸಲಾಗಿದೆ +91",
+        welcomeBack: "ನಮಸ್ಕಾರ",
+        streakDays: "ದಿನಗಳ ಸರಣಿ",
+        xpPoints: "XP ಅಂಕಗಳು",
+        continueLearning: "ಕಲಿಯುವುದನ್ನು ಮುಂದುವರಿಸಿ",
+        skillTracks: "ವೃತ್ತಿಪರ ಕೌಶಲ್ಯ ಮಾರ್ಗಗಳು",
+        viewAll: "ಎಲ್ಲವನ್ನೂ ವೀಕ್ಷಿಸಿ",
+        audioInstruction: "ಕೇಳಲು ಟ್ಯಾಪ್ ಮಾಡಿ",
+        bonusTitle: "ಕೌಶಲ್ಯ ಬೋನಸ್",
+        bonusDesc: "ಹಂತ 4 ಪರೀಕ್ಷೆಯಲ್ಲಿ ತೇರ್ಗಡೆಯಾದರೆ ₹500 ಬೋನಸ್ ಪಡೆಯಿರಿ!",
+        verifiedBadge: "ಪ್ರಮಾಣೀಕೃತ ಕೆಲಸಗಾರ",
+        nsqfLevel: "NSQF ಹಂತ 4 ಪ್ರಮಾಣೀಕೃತ",
+        safetyScore: "ಸುರಕ್ಷತಾ ಸ್ಕೋರ್",
+        experienceHrs: "ಅನುಭವ",
+        validity: "ಮಾನ್ಯತೆ",
+        scanVerify: "ಆನ್-ಸೈಟ್ QR ಪರಿಶೀಲನೆ",
+        scanDesc: "ಸೈಟ್ ಇಂಜಿನಿಯರ್ ಮೂಲಕ ಸುಲಭವಾಗಿ ಪರಿಶೀಲಿಸಿ.",
+        earnedBadges: "ಗಳಿಸಿದ ಬ್ಯಾಡ್ಜ್‌ಗಳು",
+        downloadCard: "ಕಾರ್ಡ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ",
+        shareWhatsApp: "WhatsApp ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
+        copyLink: "ಲಿಂಕ್ ನಕಲಿಸಿ",
+        takeQuiz: "ಕ್ವಿಜ್ ತೆಗೆದುಕೊಳ್ಳಿ",
+        winXp: "+20 XP ಗೆಲ್ಲಿರಿ",
+        startQuiz: "ಪ್ರಾರಂಭಿಸಿ",
+        sopCards: "SOP ನಿಯಮಾವಳಿ",
+        visualQuiz: "ಚಿತ್ರಾಧಾರಿತ ಪರೀಕ್ಷೆ",
+        safetyChecklist: "ಸುರಕ್ಷತಾ ಪರಿಶೀಲನಾ ಪಟ್ಟಿ",
+        applyNow: "QR ಮೂಲಕ ಸುಲಭವಾಗಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ",
+        topHiring: "ಪ್ರಮುಖ ಉದ್ಯೋಗಾವಕಾಶಗಳು",
+        avgSalary: "ಸರಾಸರಿ ವೇತನ"
+      }
+    };
+
+    // Trades list with visual icons and descriptions
+    const TRADES = [
+      { id: 'electrician', icon: 'bolt', name: 'Electrician', native: 'इलेक्ट्रीशियन / ఎలక్ట్రీషియన్', color: '#5B4CFF', bg: 'rgba(91, 76, 255, 0.15)', jobs: '3,420 jobs', salary: '₹24,000/mo' },
+      { id: 'plumber', icon: 'plumbing', name: 'Plumber', native: 'प्लंबर / ప్లంబర్', color: '#00D084', bg: 'rgba(0, 208, 132, 0.15)', jobs: '1,850 jobs', salary: '₹22,000/mo' },
+      { id: 'warehouse', icon: 'inventory_2', name: 'Warehouse Picker', native: 'वेयरहाउस पिकर', color: '#FFB86B', bg: 'rgba(255, 184, 107, 0.15)', jobs: '5,120 jobs', salary: '₹20,000/mo' },
+      { id: 'welder', icon: 'precision_manufacturing', name: 'Welder / Fabricator', native: 'वेल्डर / ವೆಲ್ಡರ್', color: '#FF6B35', bg: 'rgba(255, 107, 53, 0.15)', jobs: '2,100 jobs', salary: '₹26,000/mo' },
+      { id: 'mason', icon: 'construction', name: 'Mason / Construction', native: 'राजमिस्त्री / ಮೇಸ್ತ್ರಿ', color: '#6C5CE7', bg: 'rgba(108, 92, 231, 0.15)', jobs: '4,800 jobs', salary: '₹25,000/mo' },
+      { id: 'delivery', icon: 'two_wheeler', name: 'Delivery Partner', native: 'डिलीवरी पार्टनर', color: '#01F5A0', bg: 'rgba(1, 245, 160, 0.15)', jobs: '8,200 jobs', salary: '₹23,000/mo' },
+      { id: 'housekeeping', icon: 'cleaning_services', name: 'Housekeeping & Facility', native: 'हाउसकीपिंग व सुविधा', color: '#4ADE80', bg: 'rgba(74, 222, 128, 0.15)', jobs: '2,900 jobs', salary: '₹18,000/mo' }
+    ];
+
+    // Skill Shorts Feed Data
+    const SHORTS_DATA = [
+      {
+        id: 1,
+        title: "30-Sec Fire Extinguisher PASS Rule (Pull, Aim, Squeeze, Sweep)",
+        trainer: "Master Trainer Vikram",
+        org: "L&T Safety Institute",
+        category: "Safety First",
+        categoryColor: "#FF6B35",
+        views: "4.2k live",
+        likes: 18400,
+        shares: 2300,
+        audioLang: "हिन्दी",
+        availableAudio: ["हिन्दी", "English", "தமிழ்", "తెలుగు"],
+        xpReward: 20,
+        videoBgGradient: "from-amber-950/80 via-red-950/70 to-slate-950",
+        simulatedAnimation: "flame_sim",
+        quiz: {
+          question: "In the 'PASS' fire safety rule, what does the first 'P' stand for?",
+          options: [
+            "Pull the safety pin (सुरक्षा पिन खींचें)",
+            "Push the red lever down (लाल लीवर दबाएं)",
+            "Pour cold water immediately (तुरंत ठंडा पानी डालें)",
+            "Press handle without checking (बिना जांचे हैंडल दबाएं)"
+          ],
+          correct: 0,
+          explanation: "P stands for 'Pull the pin'. This unlocks the trigger mechanism so the fire extinguishing agent can discharge."
+        }
+      },
+      {
+        id: 2,
+        title: "Safe 3-Point Heavy Lifting Posture (Protect Your Spine!)",
+        trainer: "Trainer Priya Verma",
+        org: "Amazon Logistics Hub",
+        category: "Logistics",
+        categoryColor: "#FFB86B",
+        views: "3.8k live",
+        likes: 14200,
+        shares: 1890,
+        audioLang: "हिन्दी",
+        availableAudio: ["हिन्दी", "English", "मराठी", "తెలుగు"],
+        xpReward: 20,
+        videoBgGradient: "from-blue-950/80 via-indigo-950/70 to-slate-950",
+        simulatedAnimation: "lift_sim",
+        quiz: {
+          question: "When lifting a heavy 25kg box from the floor, where should your bending power come from?",
+          options: [
+            "Lower back spinal arch (कमर को झुकाकर)",
+            "Knees and thigh muscles with straight back (घुटने मोड़कर और पीठ सीधी रखकर)",
+            "Bending neck forward (गर्दन आगे झुकाकर)",
+            "Lifting with one arm only (सिर्फ एक हाथ से)"
+          ],
+          correct: 1,
+          explanation: "Always bend at your knees and squat while keeping your back straight. Thigh muscles are the strongest and protect your lumbar spine."
+        }
+      },
+      {
+        id: 3,
+        title: "440V 3-Phase MCB Tripping Diagnostic Check in 45 Seconds",
+        trainer: "Er. Amit Sharma",
+        org: "Schneider Electric Certified",
+        category: "Electrical",
+        categoryColor: "#5B4CFF",
+        views: "6.1k live",
+        likes: 22800,
+        shares: 3400,
+        audioLang: "हिन्दी",
+        availableAudio: ["हिन्दी", "English", "தமிழ்", "ಕನ್ನಡ"],
+        xpReward: 25,
+        videoBgGradient: "from-purple-950/80 via-slate-950 to-emerald-950/60",
+        simulatedAnimation: "electric_sim",
+        quiz: {
+          question: "Before touching an opened MCB distribution panel, what is the mandatory first step?",
+          options: [
+            "Touch with back of hand to test",
+            "Lock-Out Tag-Out (LOTO) & Multimeter zero-voltage check (LOTO व मल्टीमीटर से शून्य वोल्टेज जांच)",
+            "Blow air to remove internal dust",
+            "Switch on main supply to check spark"
+          ],
+          correct: 1,
+          explanation: "Never touch live busbars. Always isolate power with Lock-Out Tag-Out (LOTO) and verify zero potential with a calibrated multimeter."
+        }
+      },
+      {
+        id: 4,
+        title: "How to Check Your EPF & ESIC Deductions on Mobile Wage Slip",
+        trainer: "Advocate Neha Roy",
+        org: "Shramik Kalyan Sahayata",
+        category: "Soft Skills",
+        categoryColor: "#00D084",
+        views: "8.5k live",
+        likes: 31200,
+        shares: 5100,
+        audioLang: "हिन्दी",
+        availableAudio: ["हिन्दी", "English", "বাংলা", "தமிழ்"],
+        xpReward: 20,
+        videoBgGradient: "from-emerald-950/80 via-teal-950/70 to-slate-950",
+        simulatedAnimation: "finance_sim",
+        quiz: {
+          question: "What is the standard employee contribution percentage deducted for Employee Provident Fund (EPF)?",
+          options: [
+            "12% of Basic + Dearness Allowance (मूल वेतन का 12%)",
+            "25% of total in-hand salary",
+            "5% fixed deduction",
+            "0% (it is always voluntary)"
+          ],
+          correct: 0,
+          explanation: "Statutory EPF deduction is 12% of basic pay + DA, matched with an equal contribution from the employer."
+        }
+      },
+      {
+        id: 5,
+        title: "Zero-Leak Teflon Tape Technique on High-Pressure Brass Fittings",
+        trainer: "Ustad Rajesh Kumar",
+        org: "Supreme Pipes Training School",
+        category: "Construction",
+        categoryColor: "#01F5A0",
+        views: "2.9k live",
+        likes: 9400,
+        shares: 1200,
+        audioLang: "हिन्दी",
+        availableAudio: ["हिन्दी", "English", "తెలుగు", "मराठी"],
+        xpReward: 20,
+        videoBgGradient: "from-cyan-950/80 via-blue-950/70 to-slate-950",
+        simulatedAnimation: "pipe_sim",
+        quiz: {
+          question: "In which direction should you wind Teflon (PTFE) tape around male pipe threads?",
+          options: [
+            "Clockwise - same direction as threading (घड़ी की सुई की दिशा में)",
+            "Anti-clockwise - opposite direction",
+            "Randomly bunched up in middle",
+            "Only on the outer fitting"
+          ],
+          correct: 0,
+          explanation: "Always wind clockwise facing the pipe end so the tape doesn't unthread or unravel when screwing into the female socket."
+        }
+      }
+    ];
+
+    // Skill Tracks Data (5 core Indian blue-collar tracks)
+    const SKILL_TRACKS = [
+      {
+        id: 'track-safety',
+        title: 'Workplace Safety & PPE Compliance',
+        titleHi: 'कार्यस्थल सुरक्षा व पीपीई अनुपालन',
+        tag: 'Zero-Accident Certified',
+        modules: 6,
+        progress: 80,
+        duration: '45 mins',
+        xp: 350,
+        icon: 'health_and_safety',
+        color: '#FF6B35',
+        bg: 'rgba(255, 107, 53, 0.15)',
+        badge: 'Safety Sentinel (Lvl 3)',
+        activeLesson: 'Module 4: Earthing, Arc Flash Rules & Fire Extinguisher (4 mins left)',
+        sops: [
+          { step: 1, title: 'Inspect 5-Point PPE Before Entry', desc: 'Helmet with chin strap, high-vis jacket, steel-toe boots (IS 15298), safety goggles, and rated gloves.', icon: 'hard_hat' },
+          { step: 2, title: 'Verify Fire Extinguisher Pressure Gauge', desc: 'Ensure indicator needle is firmly in the GREEN zone. Check inspection tag date validity.', icon: 'fire_extinguisher' },
+          { step: 3, title: '3-Point Contact on Scaffolding Ladders', desc: 'Always keep two hands and one foot, or two feet and one hand firmly gripped when climbing.', icon: 'stairs' }
+        ],
+        visualQuiz: {
+          question: "Tap the correct electrical safety glove certified for 440V industrial switchboard maintenance:",
+          options: [
+            { id: 'opt1', name: '1000V Rubber Insulated Glove (Class 0, IS 4770)', icon: 'pan_tool', correct: true, tag: 'Certified 1000V' },
+            { id: 'opt2', name: 'Thin Cotton Handling Glove', icon: 'front_hand', correct: false, tag: 'High Hazard!' }
+          ]
+        },
+        checklist: [
+          { id: 'c1', label: 'Helmet chin-strap fastened securely', checked: true },
+          { id: 'c2', label: 'Steel-toe boots inspected for sole grip & puncture damage', checked: true },
+          { id: 'c3', label: 'Safety harness anchored above shoulder height (if working > 2m)', checked: false },
+          { id: 'c4', label: 'Clear unblocked access to nearest emergency fire exit', checked: true }
+        ]
+      },
+      {
+        id: 'track-electric',
+        title: 'Electrical & Plumbing Diagnostics',
+        titleHi: 'इलेक्ट्रिकल व प्लंबिंग डायग्नोस्टिक्स',
+        tag: 'Fault Finding & LOTO',
+        modules: 8,
+        progress: 75,
+        duration: '1 hr 15 mins',
+        xp: 450,
+        icon: 'electrical_services',
+        color: '#5B4CFF',
+        bg: 'rgba(91, 76, 255, 0.15)',
+        badge: 'Arc Flash Hero',
+        activeLesson: 'Module 5: 3-Phase Voltage Balance & Neutral Float Test',
+        sops: [
+          { step: 1, title: 'Lock-Out Tag-Out (LOTO) Procedure', desc: 'Apply personal padlock on the isolator breaker and attach "DANGER: DO NOT OPERATE" warning tag.', icon: 'lock' },
+          { step: 2, title: 'Calibrated Multimeter Probing', desc: 'Test Phase-to-Phase (415V ±5%) and Phase-to-Neutral (230V). Confirm 0V to Earth before touching.', icon: 'speed' },
+          { step: 3, title: 'Crimping & Heat Shrink Sleeve', desc: 'Use ratchet crimper on copper lugs; seal with heat shrink sleeve to prevent exposed conductor oxidation.', icon: 'cable' }
+        ],
+        visualQuiz: {
+          question: "Which tool must you use to safely measure current in a live wire WITHOUT cutting it?",
+          options: [
+            { id: 'opt1', name: 'Digital Clamp Meter (क्लिप-ऑन एमीटर)', icon: 'sensors', correct: true, tag: 'Correct Non-Contact' },
+            { id: 'opt2', name: 'Standard Screwdriver Tester', icon: 'build', correct: false, tag: 'Not for Current!' }
+          ]
+        },
+        checklist: [
+          { id: 'c1', label: 'LOTO key is strictly in technician personal pocket', checked: true },
+          { id: 'c2', label: 'Multimeter leads checked for insulation cracks', checked: true },
+          { id: 'c3', label: 'Earthing pit resistance tested under 2 Ohms', checked: false }
+        ]
+      },
+      {
+        id: 'track-logistics',
+        title: 'Warehouse & Supply Chain Operations',
+        titleHi: 'वेयरहाउस व सप्लाई चेन ऑपरेशन्स',
+        tag: 'WMS & Forklift Safety',
+        modules: 5,
+        progress: 40,
+        duration: '50 mins',
+        xp: 300,
+        icon: 'inventory',
+        color: '#FFB86B',
+        bg: 'rgba(255, 184, 107, 0.15)',
+        badge: 'High-Bay Picker Pro',
+        activeLesson: 'Module 2: Handheld Barcode Scanner SOP & FIFO Rotation',
+        sops: [
+          { step: 1, title: 'Pre-Shift Forklift Circle Inspection', desc: 'Check hydraulic oil leaks, horn sound, reverse beeper, and brake pedal response.', icon: 'forklift' },
+          { step: 2, title: 'Heavy Pallet Stacking Principles', desc: 'Heavier cartons always on bottom layer; interlock brick pattern to prevent tipping.', icon: 'layers' },
+          { step: 3, title: 'High-Vis Pedestrian Crossway Protocol', desc: 'Honk at aisle intersections; maintain 3-meter safety bubble from moving reach trucks.', icon: 'traffic' }
+        ],
+        visualQuiz: {
+          question: "When stacking pallet racks up to 6 meters, how should heavy cartons be placed?",
+          options: [
+            { id: 'opt1', name: 'Heaviest pallets on the ground / lowest beams', icon: 'grid_view', correct: true, tag: 'Correct Centre of Gravity' },
+            { id: 'opt2', name: 'Heaviest pallets on the topmost beam', icon: 'vertical_align_top', correct: false, tag: 'Rack Collapse Hazard!' }
+          ]
+        },
+        checklist: [
+          { id: 'c1', label: 'Pallet wrapping plastic tension verified', checked: true },
+          { id: 'c2', label: 'Emergency stop button tested on electric pallet truck', checked: true },
+          { id: 'c3', label: 'Aisle walkways kept 100% free of loose shrink wrap', checked: false }
+        ]
+      },
+      {
+        id: 'track-construction',
+        title: 'Construction & Masonry Standards',
+        titleHi: 'कंस्ट्रक्शन व राजमिस्त्री मानक',
+        tag: 'Quality Mix & Scaffolding',
+        modules: 7,
+        progress: 25,
+        duration: '1 hr 10 mins',
+        xp: 400,
+        icon: 'architecture',
+        color: '#6C5CE7',
+        bg: 'rgba(108, 92, 231, 0.15)',
+        badge: 'Master Plasterer',
+        activeLesson: 'Module 2: Concrete Slump Test & 1:2:4 Ratio Check',
+        sops: [
+          { step: 1, title: 'Sand Silt Content Test', desc: 'Fill glass jar with water and sand; silt layer must be less than 6% after 3 hours of settling.', icon: 'water_drop' },
+          { step: 2, title: 'Spirit Level Plumb-Bob Verification', desc: 'Check brick wall vertical alignment every 4 courses; tolerance under 3mm per meter.', icon: 'straighten' },
+          { step: 3, title: '28-Day Curing Schedule Checklist', desc: 'Water spray minimum 3 times daily for 14 days to achieve design compressive strength.', icon: 'calendar_month' }
+        ],
+        visualQuiz: {
+          question: "Which instrument ensures a newly laid brick wall is perfectly vertical without tilting?",
+          options: [
+            { id: 'opt1', name: 'Plumb Bob (साहुल) & Spirit Level', icon: 'construction', correct: true, tag: 'Accurate Verticality' },
+            { id: 'opt2', name: 'Measuring Tape by eye', icon: 'visibility', correct: false, tag: 'Inaccurate!' }
+          ]
+        },
+        checklist: [
+          { id: 'c1', label: 'Baseplate and sole board under scaffold standard pipes', checked: true },
+          { id: 'c2', label: 'Curing gunny bags kept moist throughout afternoon heat', checked: false }
+        ]
+      },
+      {
+        id: 'track-finance',
+        title: 'Financial Literacy, PF/ESIC & Digital Safety',
+        titleHi: 'वित्तीय साक्षरता, पीएफ व डिजिटल सुरक्षा',
+        tag: 'Wage Rights & Cyber Shield',
+        modules: 4,
+        progress: 90,
+        duration: '35 mins',
+        xp: 250,
+        icon: 'account_balance',
+        color: '#00D084',
+        bg: 'rgba(0, 208, 132, 0.15)',
+        badge: 'Digital Wage Literate',
+        activeLesson: 'Module 4: Spotting Fake WhatsApp Job Offers & OTP Scams',
+        sops: [
+          { step: 1, title: 'UAN Portal Mobile Linking', desc: 'Link your Universal Account Number with Aadhaar and bank account for automated PF withdrawal.', icon: 'badge' },
+          { step: 2, title: 'ESIC Card Medical Benefit', desc: 'Show your e-Pehchan card at ESIC dispensaries for 100% free medical treatment for self and family.', icon: 'medical_services' },
+          { step: 3, title: 'Never Share Bank OTP with Anyone', desc: 'Banks and supervisors NEVER ask for your 6-digit UPI PIN or OTP to credit your monthly salary.', icon: 'shield' }
+        ],
+        visualQuiz: {
+          question: "A caller claiming to be your contractor asks for a 6-digit OTP to send your wage bonus. What should you do?",
+          options: [
+            { id: 'opt1', name: 'Refuse & Never share OTP! Receiving money NEVER requires an OTP.', icon: 'gpp_bad', correct: true, tag: 'Cyber Shield Safe' },
+            { id: 'opt2', name: 'Share the OTP quickly to get the money', icon: 'send', correct: false, tag: 'Account Cleared Scam!' }
+          ]
+        },
+        checklist: [
+          { id: 'c1', label: 'EPF passbook SMS alert active on registered mobile', checked: true },
+          { id: 'c2', label: 'ESIC family dependents added on official portal', checked: true },
+          { id: 'c3', label: 'Bank account nominee registered', checked: true }
+        ]
+      }
+    ];
+
+    // Job Opportunities for Certified Workers
+    const JOBS_DATA = [
+      {
+        id: 'j1',
+        title: 'Senior Industrial Electrician',
+        company: 'L&T Construction',
+        location: 'Metro Project, Bengaluru',
+        salary: '₹28,000 - ₹34,000 / mo',
+        badgeRequired: 'Arc Flash Hero (Grade A)',
+        openings: '14 Openings',
+        type: 'Permanent • PF + ESIC + Free Quarters',
+        verifiedMatch: 98
+      },
+      {
+        id: 'j2',
+        title: 'Safety Compliance Supervisor',
+        company: 'Tata Projects Ltd',
+        location: 'Airport Expansion, Navi Mumbai',
+        salary: '₹32,000 - ₹38,000 / mo',
+        badgeRequired: 'Zero-Accident Certified',
+        openings: '6 Openings',
+        type: 'Direct Payroll • Annual Bonus',
+        verifiedMatch: 94
+      },
+      {
+        id: 'j3',
+        title: 'Certified Home Appliance Diagnostic Specialist',
+        company: 'Urban Company',
+        location: 'Delhi NCR • Hyderabad',
+        salary: '₹35,000 - ₹48,000 / mo',
+        badgeRequired: 'Electrical Diagnostics (Lvl 3)',
+        openings: '50+ Openings',
+        type: 'Weekly Payouts • Insurance Cover ₹5 Lakh',
+        verifiedMatch: 92
+      },
+      {
+        id: 'j4',
+        title: 'Reach Truck & Forklift Operator',
+        company: 'Amazon Fulfilment Center',
+        location: 'Bhiwandi, Maharashtra',
+        salary: '₹22,000 - ₹27,000 / mo',
+        badgeRequired: 'WMS & Forklift Certified',
+        openings: '25 Openings',
+        type: 'Free Transport • Overtime 2X',
+        verifiedMatch: 88
+      }
+    ];
+
+
+    // Speech Synthesis helper with Indian accent voice detection
+    function speakText(text, lang = 'hi-IN') {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        
+        // Find best match voice
+        let matchVoice = voices.find(v => v.lang.startsWith(lang)) ||
+                         voices.find(v => v.lang.includes('IN') || v.name.includes('India')) ||
+                         voices[0];
+        if (matchVoice) utterance.voice = matchVoice;
+        utterance.rate = 0.95;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Top Device Bar & Global Header
+    
+    // Full Gateway Login & Language Onboarding Page
+        // Full Gateway Login & New Worker Registration Page
+        // Full Gateway Login & New Worker Registration Page with Strict Auth & Data Isolation
+        // Full Gateway Login & New Worker Registration Page (Clean Production Version)
+    function LoginPage({ lang, setLang, theme, toggleTheme, onLoginSuccess, showToast }) {
+      const t = I18N[lang] || I18N.en;
+      const [authMode, setAuthMode] = useState('login'); // 'login' | 'register'
+      
+      // Existing Login State - Clean & Empty
+      const [loginPhone, setLoginPhone] = useState('');
+      const [loginOtp, setLoginOtp] = useState(['', '', '', '']);
+      const [loginOtpSent, setLoginOtpSent] = useState(false);
+      const [loginError, setLoginError] = useState(null);
+
+      // New Worker Registration State - Clean & Empty
+      const [regName, setRegName] = useState('');
+      const [regPhone, setRegPhone] = useState('');
+      const [regOtp, setRegOtp] = useState(['', '', '', '']);
+      const [regOtpSent, setRegOtpSent] = useState(false);
+      const [regTrade, setRegTrade] = useState('electrician');
+      const [regExp, setRegExp] = useState('fresher'); // 'fresher' | 'experienced' | 'master'
+      const [regCity, setRegCity] = useState('Delhi NCR');
+      const [regConsent, setRegConsent] = useState(true);
+      const [regError, setRegError] = useState(null);
+
+      const handleLoginOtpChange = (index, value) => {
+        if (!/^[0-9]?$/.test(value)) return;
+        const newOtp = [...loginOtp];
+        newOtp[index] = value;
+        setLoginOtp(newOtp);
+      };
+
+      const handleRegOtpChange = (index, value) => {
+        if (!/^[0-9]?$/.test(value)) return;
+        const newOtp = [...regOtp];
+        newOtp[index] = value;
+        setRegOtp(newOtp);
+      };
+
+      // Strict Existing Worker Login Handler
+      const handleExistingLogin = (e) => {
+        if (e) e.preventDefault();
+        const cleanPhone = (loginPhone || '').replace(/[^0-9]/g, '').slice(-10);
+        if (!cleanPhone || cleanPhone.length < 10) {
+          const msg = lang === 'hi' ? 'कृपया 10-अंकों का मोबाइल नंबर दर्ज करें' : 'Please enter a valid 10-digit mobile number';
+          showToast(`⚠️ ${msg}`);
+          setLoginError(msg);
+          return;
+        }
+
+        // LOOKUP USER IN DATABASE
+        const foundUser = findUserByPhone(cleanPhone);
+        if (!foundUser) {
+          const errMsg = lang === 'hi'
+            ? `❌ +91 ${cleanPhone} के लिए कोई खाता नहीं मिला। कृपया "नया पंजीकरण" करें!`
+            : `❌ No worker account registered for +91 ${cleanPhone}. Please switch to "New Worker" tab to register!`;
+          setLoginError(errMsg);
+          showToast(errMsg);
+          return;
+        }
+
+        // User Found! Validate OTP
+        setLoginError(null);
+        const welcomeMsg = lang === 'hi'
+          ? `🎉 स्वागत है ${foundUser.name}! आपका ${foundUser.trade} डैशबोर्ड लोड हो रहा है...`
+          : `🎉 Welcome back, ${foundUser.name}! Loading your ${foundUser.trade} dashboard...`;
+        showToast(welcomeMsg);
+        onLoginSuccess(foundUser);
+      };
+
+      // New Worker Registration Handler
+      const handleRegister = (e) => {
+        if (e) e.preventDefault();
+        const trimmedName = regName.trim();
+        if (!trimmedName) {
+          const msg = lang === 'hi' ? 'कृपया अपना पूरा नाम दर्ज करें' : 'Please enter your full name';
+          showToast(`⚠️ ${msg}`);
+          setRegError(msg);
+          return;
+        }
+
+        const cleanPhone = (regPhone || '').replace(/[^0-9]/g, '').slice(-10);
+        if (!cleanPhone || cleanPhone.length < 10) {
+          const msg = lang === 'hi' ? 'कृपया 10-अंकों का मोबाइल नंबर दर्ज करें' : 'Please enter a valid 10-digit mobile number';
+          showToast(`⚠️ ${msg}`);
+          setRegError(msg);
+          return;
+        }
+
+        // Check for duplicates
+        const existingUser = findUserByPhone(cleanPhone);
+        if (existingUser) {
+          const errMsg = lang === 'hi'
+            ? `⚠️ +91 ${cleanPhone} (${existingUser.name}) के लिए खाता पहले से मौजूद है। कृपया लॉगिन करें।`
+            : `⚠️ An account already exists for +91 ${cleanPhone} (${existingUser.name}). Please switch to "Existing Worker" to sign in.`;
+          setRegError(errMsg);
+          showToast(errMsg);
+          return;
+        }
+
+        const tradeObj = TRADES.find(tr => tr.id === regTrade) || TRADES[0];
+        
+        // Calculate dynamic initials
+        const nameParts = trimmedName.split(' ').filter(Boolean);
+        const initials = nameParts.length > 1
+          ? (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase()
+          : trimmedName.slice(0, 2).toUpperCase();
+
+        const randomId = '#LMS-IND-' + Math.floor(10000 + Math.random() * 90000);
+        const nsqfLevel = regExp === 'master' ? 'NSQF Lvl 3' : regExp === 'experienced' ? 'NSQF Lvl 2' : 'NSQF Lvl 1';
+
+        // Trade-specific course track (starts at 0% for new workers!)
+        const tradeCourse = TRADE_COURSE_MAP[regTrade] || TRADE_COURSE_MAP.electrician;
+
+        const newUserObj = {
+          name: trimmedName,
+          initials: initials,
+          phone: cleanPhone,
+          trade: tradeObj.name,
+          tradeId: tradeObj.id,
+          idNumber: randomId,
+          xp: 100, // +100 Starter Welcome Bonus
+          xpMax: 1000,
+          streak: 1, // Started Day 1!
+          safetyScore: 100,
+          hours: 0,
+          city: regCity,
+          level: nsqfLevel,
+          activeCourse: {
+            ...tradeCourse,
+            progress: 0
+          },
+          trackProgress: {
+            'track-safety': 0,
+            'track-electric': 0,
+            'track-logistics': 0,
+            'track-construction': 0,
+            'track-finance': 0
+          },
+          badges: [
+            { id: 'rookie', name: lang === 'hi' ? 'नया शिक्षार्थी' : 'Rookie Learner', icon: 'school', level: 'Level 1', date: 'Joined Today' },
+            { id: 'welcome', name: 'Skill India Registered', icon: 'verified', level: 'Verified', date: 'Nov 2026' }
+          ]
+        };
+
+        // Persist to DB
+        saveUserToDB(newUserObj);
+        setRegError(null);
+        showToast(lang === 'hi' ? `🎉 स्वागत है ${trimmedName}! आपका प्रोफ़ाइल तैयार है (+100 XP)।` : `🎉 Welcome to LMS, ${trimmedName}! Your ${tradeObj.name} profile is ready with +100 XP.`);
+        onLoginSuccess(newUserObj);
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col justify-between p-4 sm:p-6 transition-colors duration-200 bg-[#F8F9FE] dark:bg-[#0E0F19] text-slate-900 dark:text-white">
+          
+          {/* Top Bar on Login Screen */}
+          <div className="w-full max-w-4xl mx-auto flex items-center justify-between pb-3">
+            <div className="flex items-center gap-2.5">
+              <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-primary via-indigo-500 to-brand-verified flex items-center justify-center shadow-neon-purple">
+                <span className="mat-icon text-white text-xl">bolt</span>
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-headline text-xl font-black tracking-tight text-slate-900 dark:text-white">LMS</span>
+                  <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-brand-primary text-white">PRO</span>
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">
+                  {t.tagline}
+                </p>
+              </div>
+            </div>
+
+            {/* Quick Actions: Theme & Language */}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={toggleTheme}
+                className="w-9 h-9 rounded-xl flex items-center justify-center bg-white dark:bg-[#1E1F29] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-brand-primary transition-all shadow-sm"
+                title="Toggle Dark / Light Mode"
+              >
+                <span className="mat-icon text-lg">{theme === 'dark' ? 'light_mode' : 'dark_mode'}</span>
+              </button>
+
+              <div className="relative">
+                <select
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value)}
+                  className="appearance-none bg-white dark:bg-[#1E1F29] border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white rounded-xl px-2.5 py-1.5 pr-7 text-xs font-bold cursor-pointer focus:outline-none focus:border-brand-primary shadow-sm"
+                >
+                  {LANGUAGES.map(l => (
+                    <option key={l.code} value={l.code} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                      {l.flag} {l.name}
+                    </option>
+                  ))}
+                </select>
+                <span className="mat-icon text-xs text-slate-400 absolute right-2 top-2 pointer-events-none">expand_more</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Center Auth Card */}
+          <div className="w-full max-w-xl mx-auto my-auto rounded-3xl bg-white dark:bg-[#161724] border border-slate-200 dark:border-white/15 p-5 sm:p-7 shadow-2xl transition-all">
+            
+            {/* Dual Mode Switcher Tabs */}
+            <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 mb-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('login');
+                  setLoginError(null);
+                }}
+                className={`py-2.5 px-3 rounded-xl font-headline font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 ${
+                  authMode === 'login'
+                    ? 'bg-white dark:bg-[#1E1F29] text-brand-primary dark:text-white shadow-sm border border-slate-200/80 dark:border-white/10'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="mat-icon text-base">login</span>
+                <span>{t.authExistingTab || "Existing Worker (Sign In)"}</span>
+              </button>
+              
+              <button
+                type="button"
+                onClick={() => {
+                  setAuthMode('register');
+                  setRegError(null);
+                }}
+                className={`py-2.5 px-3 rounded-xl font-headline font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 ${
+                  authMode === 'register'
+                    ? 'bg-gradient-to-r from-brand-primary to-indigo-600 text-white shadow-neon-purple'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="mat-icon text-base">person_add</span>
+                <span>{t.authNewTab || "✨ New Worker (Sign Up)"}</span>
+              </button>
+            </div>
+
+            {/* TAB 1: EXISTING WORKER LOGIN */}
+            {authMode === 'login' && (
+              <form onSubmit={handleExistingLogin} className="space-y-4 animate-fadeIn">
+                <div className="pb-2 border-b border-slate-100 dark:border-white/10">
+                  <h3 className="font-headline font-bold text-lg text-slate-900 dark:text-white">
+                    {t.authSignInTitle || "Worker Sign In"}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {t.authSignInSubtitle || "Enter your registered 10-digit mobile number for OTP access."}
+                  </p>
+                </div>
+
+                {/* Validation Error Banner */}
+                {loginError && (
+                  <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-2 animate-shake">
+                    <span className="mat-icon text-lg shrink-0">error</span>
+                    <span>{loginError}</span>
+                  </div>
+                )}
+
+                {/* Phone Input Box */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {t.mobileLabel || "Registered Mobile Number"}
+                  </label>
+                  <div className={`flex items-center h-14 w-full rounded-2xl bg-slate-50 dark:bg-[#1E1F29] border px-3 transition-colors ${
+                    loginError ? 'border-red-500 ring-2 ring-red-500/20' : 'border-slate-200 dark:border-white/15 focus-within:border-brand-primary'
+                  }`}>
+                    <div className="flex items-center gap-1.5 pr-2.5 border-r border-slate-200 dark:border-white/10 select-none">
+                      <span className="text-lg">🇮🇳</span>
+                      <span className="font-headline font-bold text-sm text-slate-800 dark:text-white">+91</span>
+                    </div>
+                    <input
+                      type="tel"
+                      maxLength={10}
+                      value={loginPhone}
+                      onChange={(e) => {
+                        setLoginPhone(e.target.value);
+                        setLoginError(null);
+                      }}
+                      placeholder={t.mobilePlaceholder || "Enter 10-digit mobile number"}
+                      className="w-full bg-transparent px-3 text-slate-900 dark:text-white font-headline text-base tracking-widest focus:outline-none placeholder:text-slate-400 font-medium"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (loginPhone.length >= 10) {
+                          setLoginOtpSent(true);
+                          setLoginOtp(['4', '2', '8', '5']);
+                          showToast(`OTP 4285 sent to +91 ${loginPhone}`);
+                        } else {
+                          showToast('Please enter 10 digits first');
+                        }
+                      }}
+                      className="shrink-0 px-3 py-1.5 rounded-xl bg-brand-primary/15 text-brand-primary text-xs font-bold hover:bg-brand-primary/25"
+                    >
+                      {loginOtpSent ? t.resendOtp || 'Resend' : t.getOtp || 'Send OTP'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* 4-Digit OTP Box */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">{t.enterOtp || "Enter 4-Digit OTP"}</span>
+                  </div>
+                  <div className="flex justify-between gap-2.5">
+                    {[0, 1, 2, 3].map(i => (
+                      <input
+                        key={i}
+                        type="text"
+                        maxLength={1}
+                        value={loginOtp[i]}
+                        placeholder="•"
+                        onChange={(e) => handleLoginOtpChange(i, e.target.value)}
+                        className="w-12 sm:w-14 h-14 rounded-2xl bg-slate-50 dark:bg-[#1E1F29] border border-slate-200 dark:border-white/20 text-center font-headline font-bold text-2xl text-brand-verified focus:border-brand-verified focus:outline-none shadow-sm"
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Primary Sign In Button */}
+                <button
+                  type="submit"
+                  className="w-full h-12 rounded-2xl bg-gradient-to-r from-brand-primary via-indigo-600 to-brand-verified text-white font-headline font-bold text-base shadow-neon-purple hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                >
+                  <span className="mat-icon text-xl">login</span>
+                  <span>{t.verifyOtp || "Sign In & Enter LMS"}</span>
+                </button>
+
+                {/* Switch to Register link */}
+                <div className="text-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('register');
+                      setRegPhone(loginPhone);
+                    }}
+                    className="text-xs text-brand-primary font-bold hover:underline"
+                  >
+                    {t.noAccountRegisterLink || "Don't have an account? Click here to Register as a New Worker →"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* TAB 2: NEW WORKER REGISTRATION (SIGN UP) */}
+            {authMode === 'register' && (
+              <form onSubmit={handleRegister} className="space-y-3.5 animate-fadeIn">
+                <div className="pb-2 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
+                  <div>
+                    <h3 className="font-headline font-bold text-lg text-slate-900 dark:text-white flex items-center gap-1.5">
+                      <span>{t.authRegTitle || "New Worker Registration"}</span>
+                      <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-brand-verified text-black">FREE</span>
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {t.authRegSubtitle || "Create your personalized Digital Skill Passport (+100 XP Welcome Bonus!)"}
+                    </p>
+                  </div>
+                  <span className="text-xs text-brand-primary font-bold">1 min setup</span>
+                </div>
+
+                {/* Registration Error Banner */}
+                {regError && (
+                  <div className="p-3 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+                    <span className="mat-icon text-lg shrink-0">error</span>
+                    <span>{regError}</span>
+                  </div>
+                )}
+
+                {/* 1. Full Name Input */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {t.fullNameLabel || "Worker Full Name"} <span className="text-red-500">*</span>
+                  </label>
+                  <div className="flex items-center h-12 w-full rounded-2xl bg-slate-50 dark:bg-[#1E1F29] border border-slate-200 dark:border-white/15 px-3 focus-within:border-brand-primary shadow-sm">
+                    <span className="mat-icon text-slate-400 mr-2 text-lg">badge</span>
+                    <input
+                      type="text"
+                      required
+                      value={regName}
+                      onChange={(e) => {
+                        setRegName(e.target.value);
+                        setRegError(null);
+                      }}
+                      placeholder={t.fullNamePlaceholder || "e.g. Ramesh Kumar"}
+                      className="w-full bg-transparent text-slate-900 dark:text-white text-sm font-semibold focus:outline-none placeholder:text-slate-400"
+                    />
+                  </div>
+                </div>
+
+                {/* 2. Mobile Number + OTP */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {t.mobileInput || "Mobile Number"} <span className="text-red-500">*</span>
+                    </label>
+                    <div className="flex items-center h-12 rounded-2xl bg-slate-50 dark:bg-[#1E1F29] border border-slate-200 dark:border-white/15 px-3 focus-within:border-brand-primary shadow-sm">
+                      <span className="text-xs font-bold text-slate-500 mr-1.5">+91</span>
+                      <input
+                        type="tel"
+                        maxLength={10}
+                        required
+                        value={regPhone}
+                        onChange={(e) => {
+                          setRegPhone(e.target.value);
+                          setRegError(null);
+                        }}
+                        placeholder="Enter 10-digit number"
+                        className="w-full bg-transparent text-slate-900 dark:text-white text-sm font-semibold focus:outline-none placeholder:text-slate-400"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex items-center justify-between mb-1">
+                      <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                        {t.otpLabel || "4-Digit OTP"}
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (regPhone.length >= 10) {
+                            setRegOtp(['8', '3', '9', '1']);
+                            setRegOtpSent(true);
+                            showToast('SMS OTP 8391 sent!');
+                          } else {
+                            showToast('Please enter 10-digit mobile number first');
+                          }
+                        }}
+                        className="text-[11px] font-bold text-brand-primary hover:underline"
+                      >
+                        {regOtpSent ? t.resendOtp || 'Resend' : t.getOtp || 'Send Code'}
+                      </button>
+                    </div>
+                    <div className="flex gap-1.5">
+                      {[0, 1, 2, 3].map(i => (
+                        <input
+                          key={i}
+                          type="text"
+                          maxLength={1}
+                          value={regOtp[i]}
+                          onChange={(e) => handleRegOtpChange(i, e.target.value)}
+                          placeholder="•"
+                          className="w-full h-12 rounded-xl bg-slate-50 dark:bg-[#1E1F29] border border-slate-200 dark:border-white/20 text-center font-headline font-bold text-base text-brand-verified focus:border-brand-verified focus:outline-none shadow-sm"
+                        />
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Trade Selection */}
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                    {t.tradeLabel || "Select Your Trade"} <span className="text-red-500">*</span>
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {TRADES.slice(0, 6).map(tr => {
+                      const isSelected = regTrade === tr.id;
+                      return (
+                        <button
+                          key={tr.id}
+                          type="button"
+                          onClick={() => setRegTrade(tr.id)}
+                          className={`p-2 rounded-xl text-left transition-all flex items-center gap-2 ${
+                            isSelected
+                              ? 'bg-brand-primary/15 dark:bg-brand-primary/30 border-2 border-brand-primary text-slate-900 dark:text-white shadow-sm'
+                              : 'bg-slate-50 dark:bg-[#1E1F29] border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:border-brand-primary/40'
+                          }`}
+                        >
+                          <div
+                            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
+                            style={{ backgroundColor: tr.bg, color: tr.color }}
+                          >
+                            <span className="mat-icon text-base">{tr.icon}</span>
+                          </div>
+                          <span className="text-xs font-bold truncate">{tr.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* 4. Experience & City Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {t.expLabel || "Experience Level"}
+                    </label>
+                    <div className="grid grid-cols-3 gap-1">
+                      {[
+                        { id: 'fresher', label: 'Fresher', sub: '0-1 yr' },
+                        { id: 'experienced', label: 'Skilled', sub: '1-3 yr' },
+                        { id: 'master', label: 'Master', sub: '3+ yr' }
+                      ].map(exp => (
+                        <button
+                          key={exp.id}
+                          type="button"
+                          onClick={() => setRegExp(exp.id)}
+                          className={`py-1.5 px-1 rounded-xl text-center text-xs font-bold transition-all ${
+                            regExp === exp.id
+                              ? 'bg-brand-primary text-white shadow-sm'
+                              : 'bg-slate-50 dark:bg-[#1E1F29] border border-slate-200 dark:border-white/10 text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          <div>{exp.label}</div>
+                          <div className="text-[10px] opacity-75 font-normal">{exp.sub}</div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
+                      {t.cityLabel || "Work Location / City"}
+                    </label>
+                    <select
+                      value={regCity}
+                      onChange={(e) => setRegCity(e.target.value)}
+                      className="w-full h-11 rounded-xl bg-slate-50 dark:bg-[#1E1F29] border border-slate-200 dark:border-white/15 px-3 text-xs font-bold text-slate-800 dark:text-white focus:outline-none focus:border-brand-primary"
+                    >
+                      <option value="Delhi NCR">Delhi NCR</option>
+                      <option value="Mumbai & Pune">Mumbai & Pune</option>
+                      <option value="Bengaluru">Bengaluru</option>
+                      <option value="Hyderabad">Hyderabad</option>
+                      <option value="Chennai">Chennai</option>
+                      <option value="Kolkata">Kolkata</option>
+                      <option value="Ahmedabad">Ahmedabad</option>
+                      <option value="Other City">Other City</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* 5. Consent Checkbox */}
+                <label className="flex items-center gap-2 pt-1 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={regConsent}
+                    onChange={(e) => setRegConsent(e.target.checked)}
+                    className="w-4 h-4 rounded text-brand-primary focus:ring-brand-primary border-slate-300 dark:border-white/20"
+                  />
+                  <span className="text-[11px] text-slate-600 dark:text-slate-400 leading-tight">
+                    {t.consentText || "I consent to link my verified skill badges with Skill India Digital & NSQF registry."}
+                  </span>
+                </label>
+
+                {/* Submit Button */}
+                <button
+                  type="submit"
+                  className="w-full h-12 rounded-2xl bg-gradient-to-r from-brand-primary via-indigo-600 to-brand-verified text-white font-headline font-bold text-sm sm:text-base shadow-neon-purple hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                >
+                  <span className="mat-icon text-lg">how_to_reg</span>
+                  <span>{t.createAccountBtn || "🚀 Create Account & Start Learning (+100 XP)"}</span>
+                </button>
+
+                {/* Back to Login link */}
+                <div className="text-center pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAuthMode('login');
+                      setLoginError(null);
+                    }}
+                    className="text-xs text-brand-primary font-bold hover:underline"
+                  >
+                    {t.alreadyAccountLoginLink || "Already registered? Click here to Sign In →"}
+                  </button>
+                </div>
+              </form>
+            )}
+
+          </div>
+
+          {/* Footer on Login */}
+          <div className="w-full max-w-4xl mx-auto text-center py-2 text-[11px] text-slate-400 font-medium">
+            LMS Platform • Designed for Blue-Collar Micro-Learning across India
+          </div>
+        </div>
+      );
+    }
+
+    function TopDeviceBar({ viewMode, setViewMode, theme, toggleTheme, lang, setLang, user, onOpenProfile, onOpenOnboarding, onLogout, speakingText }) {
+      const t = I18N[lang] || I18N.hi;
+
+      return (
+        <header className="sticky top-0 z-40 w-full border-b backdrop-blur-xl transition-colors duration-200 bg-white/95 dark:bg-[#12131D]/90 border-slate-200 dark:border-white/10 text-slate-800 dark:text-white">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex items-center justify-between gap-2">
+            
+            {/* Logo & Slogan */}
+            <div className="flex items-center gap-2.5 cursor-pointer" onClick={() => onOpenProfile()}>
+              <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-primary via-indigo-500 to-brand-verified shadow-neon-purple">
+                <span className="mat-icon text-white text-xl animate-pulse">bolt</span>
+                <div className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-brand-verified shadow-neon-green"></div>
+              </div>
+              <div className="flex flex-col">
+                <div className="flex items-center gap-2">
+                  <span className="font-headline text-2xl font-black tracking-tight text-slate-900 dark:text-white">LMS</span>
+                  <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-gradient-to-r from-brand-primary to-indigo-600 text-white shadow-neon-purple">PRO</span>
+                </div>
+                <span className="text-[10px] sm:text-xs text-slate-600 dark:text-slate-400 truncate max-w-[150px] sm:max-w-none">
+                  {t.tagline}
+                </span>
+              </div>
+            </div>
+
+            {/* Quick Actions & Controls */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5">
+              
+              {/* Speaking indicator if audio playing */}
+              {speakingText && (
+                <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-brand-verified/15 border border-brand-verified/30 text-brand-verified text-xs font-semibold animate-pulse">
+                  <span className="soundwave-bar"></span>
+                  <span className="soundwave-bar"></span>
+                  <span className="soundwave-bar"></span>
+                  <span className="soundwave-bar"></span>
+                  <span className="ml-1 text-[11px]">Audio Playing...</span>
+                </div>
+              )}
+
+              
+
+              {/* Language Selector Dropdown */}
+              <div className="relative">
+                <select
+                  value={lang}
+                  onChange={(e) => setLang(e.target.value)}
+                  className="appearance-none bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white rounded-xl px-2 sm:px-3 py-1.5 pr-7 text-xs font-bold cursor-pointer focus:outline-none focus:border-brand-primary"
+                >
+                  {LANGUAGES.map(l => (
+                    <option key={l.code} value={l.code} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                      {l.flag} {l.native} ({l.name})
+                    </option>
+                  ))}
+                </select>
+                <span className="mat-icon text-xs text-slate-400 absolute right-2 top-2 pointer-events-none">expand_more</span>
+              </div>
+
+              {/* Dark / Light Toggle */}
+              <button
+                onClick={toggleTheme}
+                className="w-8 h-8 rounded-xl flex items-center justify-center bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-300 hover:text-brand-primary transition-all"
+                title="Toggle Theme"
+              >
+                <span className="mat-icon text-lg">{theme === 'dark' ? 'light_mode' : 'dark_mode'}</span>
+              </button>
+
+              {/* Worker Profile Badge / Login Trigger */}
+              <button
+                onClick={onOpenOnboarding}
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-brand-primary/20 border border-brand-primary/40 hover:bg-brand-primary/30 transition-all text-left"
+              >
+                <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-brand-primary to-brand-verified flex items-center justify-center text-[10px] font-bold text-white">
+                  {user.initials || user.name.slice(0, 2).toUpperCase()}
+                </div>
+                <div className="hidden lg:flex flex-col">
+                  <span className="text-xs font-bold text-slate-900 dark:text-white leading-tight">{user.name}</span>
+                  <span className="text-[10px] text-brand-verified font-medium flex items-center gap-0.5">
+                    <span className="mat-icon text-[11px]">verified</span> {user.trade}
+                  </span>
+                </div>
+              </button>
+
+            </div>
+          </div>
+        </header>
+      );
+    }
+
+    // Onboarding & Login Modal (Multilingual, Trades, OTP flow)
+    function OnboardingModal({ isOpen, onClose, lang, setLang, user, setUser, showToast }) {
+      const [step, setStep] = useState(1); // 1: Language, 2: Trade, 3: Phone/OTP
+      const [selectedTrade, setSelectedTrade] = useState('electrician');
+      const [phone, setPhone] = useState('98765 43210');
+      const [otp, setOtp] = useState(['4', '2', '8', '5']);
+      const [otpSent, setOtpSent] = useState(false);
+
+      if (!isOpen) return null;
+      const t = I18N[lang] || I18N.hi;
+
+      const handleOtpChange = (index, value) => {
+        if (!/^[0-9]?$/.test(value)) return;
+        const newOtp = [...otp];
+        newOtp[index] = value;
+        setOtp(newOtp);
+      };
+
+      const handleCompleteLogin = () => {
+        const tradeObj = TRADES.find(tr => tr.id === selectedTrade) || TRADES[0];
+        setUser({
+          ...user,
+          trade: tradeObj.name,
+          tradeId: tradeObj.id
+        });
+        showToast(`🎉 Logged in as ${user.name} (${tradeObj.name})! +50 XP Welcome bonus added.`);
+        onClose();
+        if ('confetti' in window) {
+          window.confetti({ particleCount: 70, spread: 60, origin: { y: 0.6 } });
+        }
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-black/85 backdrop-blur-md animate-fadeIn">
+          <div className="relative w-full max-w-lg rounded-3xl bg-[#161724] border border-white/15 p-5 sm:p-7 text-white shadow-2xl max-h-[92vh] overflow-y-auto no-scrollbar">
+            
+            {/* Modal Header */}
+            <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-5">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-brand-primary to-brand-verified flex items-center justify-center">
+                  <span className="mat-icon text-white text-lg">bolt</span>
+                </div>
+                <div>
+                  <h3 className="font-headline font-bold text-lg text-white">LMS Onboarding & Login</h3>
+                  <p className="text-xs text-slate-400">Step {step} of 3 • {step === 1 ? 'Language' : step === 2 ? 'Trade' : 'Mobile Login'}</p>
+                </div>
+              </div>
+              <button onClick={onClose} className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-slate-300">
+                <span className="mat-icon text-base">close</span>
+              </button>
+            </div>
+
+            {/* STEP 1: Language Picker */}
+            {step === 1 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-headline font-semibold text-base text-slate-200">{t.chooseLang}</h4>
+                  <span className="text-xs text-brand-verified font-medium">{t.tapToPick}</span>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {LANGUAGES.map(l => {
+                    const isSelected = lang === l.code;
+                    return (
+                      <button
+                        key={l.code}
+                        type="button"
+                        onClick={() => {
+                          setLang(l.code);
+                          speakText(l.native, l.code);
+                        }}
+                        className={`flex flex-col justify-between p-3.5 rounded-2xl text-left transition-all ${
+                          isSelected
+                            ? 'bg-gradient-to-br from-brand-primary/40 to-surface-dark-card border-2 border-brand-primary shadow-neon-purple'
+                            : 'bg-surface-dark-card border border-white/10 hover:border-white/25'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between w-full mb-2">
+                          <span className="text-xs px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-mono">
+                            {l.flag} {l.region}
+                          </span>
+                          {isSelected && (
+                            <span className="w-5 h-5 rounded-full bg-brand-verified text-black flex items-center justify-center">
+                              <span className="mat-icon text-xs font-bold">check</span>
+                            </span>
+                          )}
+                        </div>
+                        <div>
+                          <p className="font-headline text-lg font-bold text-white leading-tight">{l.native}</p>
+                          <p className="text-xs text-slate-400 font-medium">{l.name}</p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="pt-3">
+                  <button
+                    onClick={() => setStep(2)}
+                    className="w-full h-12 rounded-2xl bg-gradient-to-r from-brand-primary via-indigo-600 to-brand-primary text-white font-bold flex items-center justify-center gap-2 shadow-neon-purple hover:brightness-110 active:scale-[0.98] transition-all"
+                  >
+                    <span>Next: Select Your Trade / आगे बढ़ें</span>
+                    <span className="mat-icon text-lg">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: Trade Selection */}
+            {step === 2 && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-headline font-semibold text-base text-slate-200">{t.selectTrade}</h4>
+                  <span className="text-xs text-slate-400">7 Verified Sectors</span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[300px] overflow-y-auto no-scrollbar pr-1">
+                  {TRADES.map(tr => {
+                    const isSelected = selectedTrade === tr.id;
+                    return (
+                      <button
+                        key={tr.id}
+                        type="button"
+                        onClick={() => setSelectedTrade(tr.id)}
+                        className={`flex items-center gap-3 p-3 rounded-2xl text-left transition-all ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-brand-primary/30 to-indigo-950/60 border-2 border-brand-primary shadow-neon-purple'
+                            : 'bg-surface-dark-card border border-white/10 hover:border-white/20'
+                        }`}
+                      >
+                        <div
+                          className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+                          style={{ backgroundColor: tr.bg, color: tr.color }}
+                        >
+                          <span className="mat-icon text-2xl">{tr.icon}</span>
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-headline font-bold text-sm text-white truncate">{tr.name}</p>
+                          <p className="text-[11px] text-slate-400 truncate">{tr.native}</p>
+                          <div className="flex items-center gap-2 mt-0.5 text-[10px] text-brand-verified font-medium">
+                            <span>{tr.jobs}</span> • <span>{tr.salary}</span>
+                          </div>
+                        </div>
+                        {isSelected && (
+                          <span className="w-5 h-5 rounded-full bg-brand-verified text-black flex items-center justify-center shrink-0">
+                            <span className="mat-icon text-xs font-bold">check</span>
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-2.5 pt-2">
+                  <button
+                    onClick={() => setStep(1)}
+                    className="w-1/3 h-12 rounded-2xl bg-white/10 text-slate-300 font-semibold text-sm hover:bg-white/15"
+                  >
+                    Back
+                  </button>
+                  <button
+                    onClick={() => setStep(3)}
+                    className="flex-1 h-12 rounded-2xl bg-gradient-to-r from-brand-primary via-indigo-600 to-brand-primary text-white font-bold flex items-center justify-center gap-2 shadow-neon-purple hover:brightness-110 active:scale-[0.98] transition-all"
+                  >
+                    <span>Next: Login / लॉगिन</span>
+                    <span className="mat-icon text-lg">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 3: Worker Name & Phone Verification */}
+            {step === 3 && (
+              <div className="space-y-4">
+                <div>
+                  <h4 className="font-headline font-bold text-base text-white">Worker Profile & Phone Login</h4>
+                  <p className="text-xs text-slate-400">Enter your details for new or existing worker login.</p>
+                </div>
+
+                {/* Name Input */}
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Full Name / पूरा नाम</label>
+                  <input
+                    type="text"
+                    value={user.name}
+                    onChange={(e) => setUser({ ...user, name: e.target.value })}
+                    placeholder="Enter full name"
+                    className="w-full h-12 rounded-2xl bg-surface-dark-card border border-white/15 px-3 text-white text-sm font-semibold focus:outline-none focus:border-brand-primary"
+                  />
+                </div>
+
+                {/* Phone Input Box */}
+                <div className="flex items-center h-14 w-full rounded-2xl bg-surface-dark-card border border-white/15 px-3 focus-within:border-brand-primary">
+                  <div className="flex items-center gap-1.5 pr-2.5 border-r border-white/10 select-none">
+                    <span className="text-lg">🇮🇳</span>
+                    <span className="font-headline font-bold text-sm text-white">+91</span>
+                  </div>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="98765 43210"
+                    className="w-full bg-transparent px-3 text-white font-headline text-base tracking-widest focus:outline-none placeholder:text-slate-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setOtpSent(true);
+                      showToast(`OTP 4285 sent to +91 ${phone}`);
+                    }}
+                    className="shrink-0 px-3 py-1.5 rounded-xl bg-brand-primary/20 text-brand-primary-light text-xs font-bold hover:bg-brand-primary/30"
+                  >
+                    {otpSent ? 'Resend' : 'Send'}
+                  </button>
+                </div>
+
+                {/* 4-Digit OTP Box */}
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-xs font-semibold text-slate-300">{t.enterOtp}</span>
+                    <span className="text-xs text-brand-verified font-mono">Demo: 4285</span>
+                  </div>
+                  <div className="flex justify-between gap-2.5">
+                    {[0, 1, 2, 3].map(i => (
+                      <input
+                        key={i}
+                        type="text"
+                        maxLength={1}
+                        value={otp[i]}
+                        onChange={(e) => handleOtpChange(i, e.target.value)}
+                        className="w-12 sm:w-14 h-14 rounded-2xl bg-surface-dark-card border border-white/20 text-center font-headline font-bold text-2xl text-brand-verified focus:border-brand-verified focus:outline-none focus:ring-2 focus:ring-brand-verified/30"
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Verification CTA */}
+                <button
+                  type="button"
+                  onClick={handleCompleteLogin}
+                  className="w-full h-13 py-3.5 rounded-2xl bg-gradient-to-r from-brand-primary via-indigo-600 to-brand-verified text-white font-headline font-bold text-base shadow-neon-purple hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
+                >
+                  <span className="mat-icon text-xl">login</span>
+                  <span>{t.verifyOtp}</span>
+                </button>
+
+                {/* Instant Demo Access Button */}
+                <div className="pt-2 text-center">
+                  <div className="relative flex py-1 items-center">
+                    <div className="flex-grow border-t border-white/10"></div>
+                    <span className="flex-shrink mx-3 text-[11px] text-slate-500 uppercase font-bold tracking-wider">or instant preview</span>
+                    <div className="flex-grow border-t border-white/10"></div>
+                  </div>
+                  
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedTrade('electrician');
+                      handleCompleteLogin();
+                    }}
+                    className="w-full mt-2 py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-slate-200 font-semibold text-xs flex items-center justify-center gap-2 transition-all"
+                  >
+                    <span className="mat-icon text-brand-gold text-lg">play_circle</span>
+                    <span>{t.demoLogin}</span>
+                  </button>
+                </div>
+
+                {/* Trust Footer */}
+                <div className="pt-2 flex items-center justify-center gap-1.5 text-slate-500 text-[11px]">
+                  <span className="mat-icon text-xs text-brand-verified">lock</span>
+                  <span>Verified via Aadhaar & Skill India Digital Registry</span>
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      );
+    }
+
+    // Sticky Floating Mobile Bottom Navigation Bar (Home, Shorts, Courses, Wallet, Jobs)
+    function BottomNav({ activeTab, setActiveTab, lang }) {
+      const t = I18N[lang] || I18N.hi;
+
+      const navItems = [
+        { id: 'home', label: t.navHome, icon: 'home', badge: null },
+        { id: 'shorts', label: t.navShorts, icon: 'play_circle', badge: 'LIVE' },
+        { id: 'courses', label: t.navCourses, icon: 'school', badge: '5 Tracks' },
+        { id: 'wallet', label: t.navWallet, icon: 'badge', badge: 'QR' },
+        { id: 'jobs', label: t.navJobs, icon: 'work', badge: 'Hot' }
+      ];
+
+      return (
+        <div className="fixed bottom-0 left-0 right-0 z-40 p-2 sm:p-3 pointer-events-none flex justify-center">
+          <nav className="pointer-events-auto w-full max-w-md mx-auto h-16 rounded-[22px] bg-white/95 dark:bg-[#161724]/90 backdrop-blur-2xl border border-slate-300 dark:border-white/15 shadow-[0_10px_35px_rgba(0,0,0,0.6)] px-2 flex items-center justify-around">
+            {navItems.map(item => {
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  className={`relative flex flex-col items-center justify-center w-14 h-full rounded-2xl transition-all duration-200 active:scale-95 ${
+                    isActive
+                      ? 'text-brand-primary dark:text-brand-primary-light font-bold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-200'
+                  }`}
+                >
+                  {/* Active highlight glow pill */}
+                  {isActive && (
+                    <div className="absolute top-1 w-8 h-1 rounded-full bg-brand-primary shadow-neon-purple"></div>
+                  )}
+
+                  {/* Icon with optional badge */}
+                  <div className="relative flex items-center justify-center mt-1">
+                    <span className="mat-icon text-2xl" style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}>
+                      {item.icon}
+                    </span>
+                    {item.badge && (
+                      <span className="absolute -top-1.5 -right-2 px-1 py-0.2 rounded-full bg-brand-verified text-[8px] font-black text-black leading-none">
+                        {item.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  <span className="text-[10px] font-semibold tracking-tight mt-0.5 truncate max-w-[50px]">
+                    {item.label}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      );
+    }
+
+
+    // Home Dashboard Component
+    function HomeView({ user, lang, onSelectTrack, onOpenShorts, onOpenWallet, onOpenJobs, onSpeak }) {
+      const t = I18N[lang] || I18N.hi;
+
+      return (
+        <div className="space-y-5 pb-24">
+          
+          {/* 1. Gamified Worker Hero Card */}
+          <div className="relative rounded-3xl p-5 overflow-hidden border border-white/10 bg-gradient-to-br from-white via-slate-50 to-white dark:from-surface-dark-card dark:via-[#1A1B28] dark:to-surface-dark-card border-slate-200 dark:border-white/10 shadow-xl">
+            {/* Background glow orbs */}
+            <div className="absolute top-0 right-0 w-48 h-48 rounded-full bg-brand-primary/15 blur-3xl pointer-events-none"></div>
+            <div className="absolute bottom-0 left-0 w-36 h-36 rounded-full bg-brand-verified/15 blur-2xl pointer-events-none"></div>
+
+            <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              
+              {/* User Avatar & Info */}
+              <div className="flex items-center gap-3.5">
+                <div className="relative flex items-center justify-center w-14 h-14 rounded-2xl bg-gradient-to-tr from-brand-primary via-indigo-500 to-brand-verified shadow-neon-purple shrink-0">
+                  <span className="font-headline font-bold text-xl text-white">{user.initials || user.name.slice(0, 2).toUpperCase()}</span>
+                  <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-brand-verified text-black flex items-center justify-center shadow-md">
+                    <span className="mat-icon text-xs font-bold">check</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h2 className="font-headline font-bold text-xl text-slate-900 dark:text-white">
+                      {t.welcomeBack}, {user.name}!
+                    </h2>
+                    <span className="text-xl">👋</span>
+                  </div>
+                  <div className="flex items-center gap-2 mt-0.5">
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-primary/20 text-brand-primary-light text-xs font-bold border border-brand-primary/30">
+                      <span className="mat-icon text-xs">bolt</span>
+                      {user.trade} (Lvl 3)
+                    </span>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-brand-verified/15 text-brand-verified text-xs font-bold">
+                      <span className="mat-icon text-xs">verified</span>
+                      NSQF L4
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Streak & Audio readout button */}
+              <div className="flex items-center gap-2 self-end sm:self-auto">
+                {/* Audio readout trigger for low reading literacy */}
+                <button
+                  type="button"
+                  onClick={() => onSpeak(`नमस्ते राहुल! आपके पास 5 दिन का लर्निंग स्ट्रीक है। आज MCB वायरिंग का मॉड्यूल 4 पूरा करें।`)}
+                  className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-brand-verified/15 hover:bg-brand-verified/25 text-brand-verified border border-brand-verified/30 text-xs font-bold transition-all"
+                  title="Listen today's learning summary"
+                >
+                  <span className="mat-icon text-base animate-pulse">volume_up</span>
+                  <span className="hidden sm:inline">सुनें / Listen</span>
+                </button>
+
+                {/* 5-Day Flame Streak Badge */}
+                <div className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-brand-alert/15 border border-brand-alert/30 text-brand-alert text-xs font-extrabold shadow-sm">
+                  <span className="text-base">🔥</span>
+                  <span>{user.streak} {t.streakDays}</span>
+                </div>
+              </div>
+
+            </div>
+
+            {/* XP Progress Bar */}
+            <div className="mt-4 pt-3.5 border-t border-slate-200 dark:border-white/10">
+              <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
+                <span className="text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                  <span className="mat-icon text-sm text-brand-gold">military_tech</span>
+                  XP Level Progress
+                </span>
+                <span className="text-brand-verified font-mono font-bold">
+                  {user.xp} / {user.xpMax} XP (+350 XP to Level 4)
+                </span>
+              </div>
+              <div className="w-full h-3 rounded-full bg-slate-200 dark:bg-surface-dark-border overflow-hidden p-0.5">
+                <div
+                  className="h-full rounded-full bg-gradient-to-r from-brand-primary via-indigo-400 to-brand-verified transition-all duration-500 shadow-neon-green"
+                  style={{ width: `${(user.xp / user.xpMax) * 100}%` }}
+                ></div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* 2. "Continue Learning" Active Course Carousel (Dynamic & Isolated per Worker) */}
+          <div>
+            <div className="flex items-center justify-between mb-3 px-1">
+              <div className="flex items-center gap-2">
+                <span className="mat-icon text-brand-primary-light text-xl">play_circle</span>
+                <h3 className="font-headline font-bold text-lg text-slate-900 dark:text-white">{t.continueLearning}</h3>
+              </div>
+              <span className="text-xs text-brand-verified font-semibold cursor-pointer hover:underline" onClick={() => onSelectTrack(SKILL_TRACKS[0])}>
+                {t.viewAll} (5)
+              </span>
+            </div>
+
+            {/* Dynamic Card mapped to User Trade & Progress */}
+            {(() => {
+              const activeCourse = user.activeCourse || {
+                id: 'track-electrical',
+                title: 'Industrial MCB & 3-Phase Wiring Diagnostics',
+                moduleTitle: 'Arc Flash Safety & Digital Multimeter Setup',
+                moduleCurrent: 1,
+                moduleTotal: 6,
+                progress: 0
+              };
+
+              const currentTrack = SKILL_TRACKS.find(tr => tr.id === activeCourse.id || tr.title.toLowerCase().includes((user.trade || '').toLowerCase())) || SKILL_TRACKS[0];
+              const progressPercent = typeof activeCourse.progress === 'number' ? activeCourse.progress : 0;
+              const strokeDashoffset = 144.5 - (144.5 * progressPercent) / 100;
+              const isStarted = progressPercent > 0;
+
+              return (
+                <div
+                  onClick={() => onSelectTrack(currentTrack)}
+                  className="group relative cursor-pointer rounded-2xl p-4 sm:p-5 bg-gradient-to-br from-white to-slate-50 dark:from-[#1E1F29] dark:to-[#171822] border border-slate-200 dark:border-white/10 hover:border-brand-primary/50 shadow-md transition-all active:scale-[0.99]"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                          isStarted ? 'bg-brand-verified/20 text-brand-verified' : 'bg-brand-primary/20 text-brand-primary'
+                        }`}>
+                          {isStarted ? `${t.inProgress} (${progressPercent}%)` : '🆕 New Module (0%)'}
+                        </span>
+                        <span className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                          <span className="mat-icon text-xs">schedule</span> 4 mins left
+                        </span>
+                      </div>
+                      <h4 className="font-headline font-bold text-base sm:text-lg text-slate-900 dark:text-white group-hover:text-brand-primary transition-colors">
+                        {activeCourse.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-1">
+                        Module {activeCourse.moduleCurrent || 1} of {activeCourse.moduleTotal || 6}: {activeCourse.moduleTitle}
+                      </p>
+                    </div>
+
+                    {/* Circular SVG Progress Ring */}
+                    <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
+                      <svg className="w-14 h-14 transform -rotate-90">
+                        <circle cx="28" cy="28" r="23" stroke="#282934" strokeWidth="5" fill="transparent" />
+                        <circle
+                          cx="28"
+                          cy="28"
+                          r="23"
+                          stroke="#00D084"
+                          strokeWidth="5"
+                          fill="transparent"
+                          strokeDasharray="144.5"
+                          strokeDashoffset={strokeDashoffset}
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <span className="absolute font-headline font-bold text-xs text-slate-900 dark:text-white">
+                        {progressPercent}%
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Bottom Quick Play Bar */}
+                  <div className="mt-3 pt-3 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
+                    <span className="text-xs text-brand-gold font-medium flex items-center gap-1">
+                      <span className="mat-icon text-sm">stars</span> +450 XP upon quiz completion
+                    </span>
+                    <span className="flex items-center gap-1 text-xs font-bold text-brand-primary group-hover:translate-x-1 transition-transform">
+                      {isStarted ? 'Resume Lesson' : 'Start Lesson 1'} <span className="mat-icon text-base">arrow_forward</span>
+                    </span>
+                  </div>
+                </div>
+              );
+            })()}
+          </div>
+          
+          {/* 3. Skill Tracks by Trade (Grid) */}
+          <div>
+            <div className="flex items-center justify-between mb-3 px-1">
+              <div>
+                <h3 className="font-headline font-bold text-lg text-slate-900 dark:text-white">{t.skillTracks}</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400">Industry-verified learning modules with visual SOP checklists</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {SKILL_TRACKS.map(track => (
+                <div
+                  key={track.id}
+                  onClick={() => onSelectTrack(track)}
+                  className="group relative cursor-pointer flex flex-col justify-between p-4 rounded-2xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 hover:border-brand-primary/40 shadow-sm transition-all hover:shadow-lg active:scale-[0.98]"
+                >
+                  <div>
+                    {/* Header: Icon, Tag, Audio Button */}
+                    <div className="flex items-center justify-between mb-2.5">
+                      <div
+                        className="w-11 h-11 rounded-xl flex items-center justify-center shadow-sm"
+                        style={{ backgroundColor: track.bg, color: track.color }}
+                      >
+                        <span className="mat-icon text-2xl">{track.icon}</span>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        {/* Audio readout button on every module */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSpeak(`${track.title}. ${track.modules} modules. ${track.duration}.`);
+                          }}
+                          className="w-8 h-8 rounded-full bg-white/10 hover:bg-brand-verified/20 text-slate-300 hover:text-brand-verified flex items-center justify-center transition-colors"
+                          title="Read aloud"
+                        >
+                          <span className="mat-icon text-base">volume_up</span>
+                        </button>
+                        
+                        <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-300">
+                          {getUserTrackProgress(user, track.id)}%
+                        </span>
+                      </div>
+                    </div>
+
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-brand-verified">
+                      {track.tag}
+                    </span>
+
+                    <h4 className="font-headline font-bold text-base text-slate-900 dark:text-white mt-0.5 group-hover:text-brand-primary-light transition-colors line-clamp-1">
+                      {track.title}
+                    </h4>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 line-clamp-1">
+                      {track.titleHi}
+                    </p>
+                  </div>
+
+                  {/* Progress Line & Stats */}
+                  <div className="mt-4 pt-2.5 border-t border-slate-200 dark:border-white/5">
+                    <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden mb-2">
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{ width: `${getUserTrackProgress(user, track.id)}%`, backgroundColor: track.color }}
+                      ></div>
+                    </div>
+                    
+                    <div className="flex items-center justify-between text-[11px] text-slate-400 font-medium">
+                      <span>{track.modules} Modules • {track.duration}</span>
+                      <span className="text-brand-gold font-bold">+{track.xp} XP</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 4. Incentive & Skill Bonus Banner */}
+          <div className="rounded-2xl p-4 bg-gradient-to-r from-brand-primary/20 via-indigo-900/40 to-brand-verified/15 border border-brand-primary/30 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-11 h-11 rounded-xl bg-brand-primary/30 text-brand-primary-light flex items-center justify-center shrink-0">
+                <span className="mat-icon text-2xl">redeem</span>
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-alert/20 text-brand-alert">
+                  {t.bonusTitle}
+                </span>
+                <p className="font-headline font-bold text-sm text-slate-900 dark:text-white mt-0.5">
+                  {t.bonusDesc}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => onOpenJobs()}
+              className="shrink-0 px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold hover:brightness-110 active:scale-95 transition-all shadow-neon-purple flex items-center gap-1"
+            >
+              <span>Explore</span>
+              <span className="mat-icon text-sm">arrow_forward</span>
+            </button>
+          </div>
+
+        </div>
+      );
+    }
+
+    // Desktop Left Sidebar (Visible in Desktop Mode)
+    function DesktopSidebar({ activeTab, setActiveTab, lang, onOpenOnboarding, onLogout }) {
+      const t = I18N[lang] || I18N.hi;
+
+      const navItems = [
+        { id: 'home', label: t.navHome, icon: 'home' },
+        { id: 'shorts', label: t.navShorts, icon: 'play_circle' },
+        { id: 'courses', label: t.navCourses, icon: 'school' },
+        { id: 'wallet', label: t.navWallet, icon: 'badge' },
+        { id: 'jobs', label: t.navJobs, icon: 'work' }
+      ];
+
+      return (
+        <aside className="w-64 shrink-0 hidden md:flex flex-col justify-between p-4 bg-white dark:bg-surface-dark-card border-r border-slate-200 dark:border-white/10 min-h-[calc(100vh-60px)] sticky top-[60px]">
+          <div className="space-y-6">
+            
+            {/* Navigation links */}
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider px-3">
+                Main Menu
+              </span>
+              {navItems.map(item => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-2xl font-headline font-semibold text-sm transition-all text-left ${
+                      isActive
+                        ? 'bg-gradient-to-r from-brand-primary to-indigo-600 text-white shadow-neon-purple'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-white/5'
+                    }`}
+                  >
+                    <span className="mat-icon text-xl" style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}>
+                      {item.icon}
+                    </span>
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Verified Cert Widget */}
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-brand-primary/15 to-brand-verified/10 border border-brand-primary/25 space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="mat-icon text-brand-verified text-xl">verified</span>
+                <span className="font-headline font-bold text-xs text-slate-900 dark:text-white">Skill Passport</span>
+              </div>
+              <p className="text-[11px] text-slate-400">
+                Aadhaar-linked & NSQF Level 4 Government Certified Credentials.
+              </p>
+              <button
+                onClick={() => setActiveTab('wallet')}
+                className="w-full py-1.5 text-center text-xs font-bold text-brand-primary-light hover:underline"
+              >
+                View Digital QR Badge →
+              </button>
+            </div>
+
+          </div>
+
+          {/* Quick Settings & Logout */}
+          <div className="pt-4 border-t border-slate-200 dark:border-white/10 space-y-2">
+            <button
+              onClick={onOpenOnboarding}
+              className="w-full py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-center gap-2 transition-colors"
+            >
+              <span className="mat-icon text-sm">tune</span>
+              <span>Change Trade / Profile</span>
+            </button>
+            {onLogout && (
+              <button
+                onClick={onLogout}
+                className="w-full py-2 px-3 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+              >
+                <span className="mat-icon text-sm">logout</span>
+                <span>Log Out</span>
+              </button>
+            )}
+            <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
+              LMS v2.4 • Blue-Collar Platform
+            </p>
+          </div>
+        </aside>
+      );
+    }
+
+
+    // Skill Shorts (YouTube Shorts / Reels Style Full-Screen Micro-Learning)
+    function ShortsView({ activeShortIndex, setActiveShortIndex, lang, onAwardXP, showToast }) {
+      const [category, setCategory] = useState('All');
+      const [likes, setLikes] = useState({ 1: 18420, 2: 14210, 3: 22890, 4: 31200, 5: 9400 });
+      const [liked, setLiked] = useState({});
+      const [saved, setSaved] = useState({});
+      const [muted, setMuted] = useState(false);
+      const [audioTrack, setAudioTrack] = useState('हिन्दी');
+      const [quizOpen, setQuizOpen] = useState(false);
+      const [quizAnswer, setQuizAnswer] = useState(null);
+      const [quizSubmitted, setQuizSubmitted] = useState(false);
+      const [isPlaying, setIsPlaying] = useState(true);
+
+      const categories = ['All', 'Safety First', 'Electrical', 'Logistics', 'Construction', 'Soft Skills'];
+
+      const filteredShorts = useMemo(() => {
+        if (category === 'All') return SHORTS_DATA;
+        return SHORTS_DATA.filter(s => s.category === category);
+      }, [category]);
+
+      const currentShort = filteredShorts[activeShortIndex] || filteredShorts[0];
+
+      const handleLike = (id) => {
+        const isLiked = liked[id];
+        setLiked(prev => ({ ...prev, [id]: !isLiked }));
+        setLikes(prev => ({ ...prev, [id]: isLiked ? prev[id] - 1 : prev[id] + 1 }));
+        if (!isLiked) {
+          showToast('❤️ Liked! Saved to your favorite micro-skills.');
+          if ('confetti' in window) {
+            window.confetti({ particleCount: 30, spread: 45, origin: { x: 0.8, y: 0.6 } });
+          }
+        }
+      };
+
+      const handleSave = (id) => {
+        const isSaved = saved[id];
+        setSaved(prev => ({ ...prev, [id]: !isSaved }));
+        showToast(isSaved ? 'Removed from offline library' : '💾 Saved for offline viewing on job-site!');
+      };
+
+      const handleShare = () => {
+        navigator.clipboard?.writeText(window.location.href);
+        showToast('🔗 Video link copied! Share with your contractor or workmates.');
+      };
+
+      const handleAnswerQuiz = (index) => {
+        if (quizSubmitted) return;
+        setQuizAnswer(index);
+        setQuizSubmitted(true);
+
+        const isCorrect = index === currentShort.quiz.correct;
+        if (isCorrect) {
+          onAwardXP(currentShort.xpReward);
+          showToast(`🌟 Correct! +${currentShort.xpReward} XP awarded to your Skill Passport!`);
+          if ('confetti' in window) {
+            window.confetti({ particleCount: 80, spread: 70, origin: { y: 0.5 } });
+          }
+        } else {
+          showToast('❌ Incorrect, but great attempt! Review the explanation.');
+        }
+      };
+
+      return (
+        <div className="relative w-full h-[calc(100vh-140px)] sm:h-[calc(100vh-120px)] max-h-[820px] rounded-3xl overflow-hidden bg-black border border-white/10 shadow-2xl flex flex-col">
+          
+          {/* Top Category Filter Bar */}
+          <div className="absolute top-0 left-0 right-0 z-30 p-3 bg-gradient-to-b from-black/80 via-black/40 to-transparent">
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              {categories.map(cat => (
+                <button
+                  key={cat}
+                  onClick={() => {
+                    setCategory(cat);
+                    setActiveShortIndex(0);
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all ${
+                    category === cat
+                      ? 'bg-brand-primary text-white shadow-neon-purple'
+                      : 'bg-black/40 text-slate-300 hover:bg-black/60 backdrop-blur-md border border-white/10'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Active Short Video Canvas Simulation */}
+          <div className={`relative flex-1 w-full bg-gradient-to-br ${currentShort.videoBgGradient} flex items-center justify-center overflow-hidden`}>
+            
+            {/* Animated Industrial Simulation Graphic */}
+            <div className="relative w-full h-full flex flex-col items-center justify-center p-6 text-center select-none pointer-events-none">
+              
+              {/* Dynamic Animated Pulse Ring */}
+              <div className="absolute w-72 h-72 rounded-full border border-white/15 animate-ping opacity-25"></div>
+              <div className="absolute w-56 h-56 rounded-full border border-brand-primary/30 animate-pulse opacity-40"></div>
+
+              {/* Simulation Centerpiece Graphic */}
+              <div className="relative z-10 flex flex-col items-center gap-3">
+                <div className="w-24 h-24 rounded-3xl bg-surface-dark-card/80 backdrop-blur-xl border-2 border-white/20 flex items-center justify-center shadow-2xl">
+                  {currentShort.category === 'Safety First' && (
+                    <span className="mat-icon text-5xl text-brand-alert animate-bounce">fire_extinguisher</span>
+                  )}
+                  {currentShort.category === 'Electrical' && (
+                    <span className="mat-icon text-5xl text-brand-primary-light animate-pulse">electric_bolt</span>
+                  )}
+                  {currentShort.category === 'Logistics' && (
+                    <span className="mat-icon text-5xl text-brand-gold animate-bounce">forklift</span>
+                  )}
+                  {currentShort.category === 'Construction' && (
+                    <span className="mat-icon text-5xl text-brand-verified">plumbing</span>
+                  )}
+                  {currentShort.category === 'Soft Skills' && (
+                    <span className="mat-icon text-5xl text-brand-verified">account_balance</span>
+                  )}
+                </div>
+
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/60 backdrop-blur-md border border-white/15 text-xs text-brand-verified font-bold">
+                  <span className="w-2 h-2 rounded-full bg-brand-verified animate-ping"></span>
+                  <span>{currentShort.views}</span> • <span>60 FPS HD</span>
+                </div>
+              </div>
+
+              {/* Live sound waveform animation if unmuted */}
+              {!muted && (
+                <div className="absolute bottom-28 left-6 flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10">
+                  <span className="soundwave-bar"></span>
+                  <span className="soundwave-bar"></span>
+                  <span className="soundwave-bar"></span>
+                  <span className="soundwave-bar"></span>
+                  <span className="text-[11px] text-brand-verified font-bold ml-1">
+                    Voiceover: {audioTrack}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Floating Top-Right Live & Sound Controls */}
+            <div className="absolute top-16 right-3.5 z-30 flex items-center gap-2">
+              <button
+                onClick={() => setMuted(!muted)}
+                className="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md text-white hover:bg-black/80 flex items-center justify-center border border-white/15 transition-all shadow-md"
+              >
+                <span className="mat-icon text-lg">{muted ? 'volume_off' : 'volume_up'}</span>
+              </button>
+              <button
+                onClick={() => setIsPlaying(!isPlaying)}
+                className="w-9 h-9 rounded-full bg-black/60 backdrop-blur-md text-white hover:bg-black/80 flex items-center justify-center border border-white/15 transition-all shadow-md"
+              >
+                <span className="mat-icon text-lg">{isPlaying ? 'pause' : 'play_arrow'}</span>
+              </button>
+            </div>
+
+            {/* Floating Right Action Stack (Like, Bookmark, Share, Audio Voiceover, 1-Tap Quiz) */}
+            <div className="absolute right-3 bottom-24 z-30 flex flex-col items-center gap-3.5">
+              
+              {/* Like Button */}
+              <button
+                onClick={() => handleLike(currentShort.id)}
+                className="flex flex-col items-center gap-1 group"
+              >
+                <div className={`w-12 h-12 rounded-full backdrop-blur-xl flex items-center justify-center border transition-all active:scale-75 ${
+                  liked[currentShort.id]
+                    ? 'bg-rose-600/90 text-white border-rose-400 shadow-lg'
+                    : 'bg-black/50 text-white border-white/15 hover:bg-black/70'
+                }`}>
+                  <span className="mat-icon text-2xl" style={{ fontVariationSettings: liked[currentShort.id] ? "'FILL' 1" : "'FILL' 0" }}>
+                    favorite
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold text-white drop-shadow">
+                  {likes[currentShort.id]?.toLocaleString()}
+                </span>
+              </button>
+
+              {/* Bookmark / Offline Save */}
+              <button
+                onClick={() => handleSave(currentShort.id)}
+                className="flex flex-col items-center gap-1 group"
+              >
+                <div className={`w-12 h-12 rounded-full backdrop-blur-xl flex items-center justify-center border transition-all active:scale-75 ${
+                  saved[currentShort.id]
+                    ? 'bg-brand-verified text-black border-brand-verified shadow-lg font-bold'
+                    : 'bg-black/50 text-white border-white/15 hover:bg-black/70'
+                }`}>
+                  <span className="mat-icon text-2xl" style={{ fontVariationSettings: saved[currentShort.id] ? "'FILL' 1" : "'FILL' 0" }}>
+                    bookmark
+                  </span>
+                </div>
+                <span className="text-[11px] font-bold text-white drop-shadow">
+                  {saved[currentShort.id] ? 'Saved' : 'Save'}
+                </span>
+              </button>
+
+              {/* Share Button */}
+              <button
+                onClick={handleShare}
+                className="flex flex-col items-center gap-1 group"
+              >
+                <div className="w-12 h-12 rounded-full bg-black/50 backdrop-blur-xl text-white border border-white/15 flex items-center justify-center hover:bg-black/70 active:scale-75 transition-all">
+                  <span className="mat-icon text-2xl">share</span>
+                </div>
+                <span className="text-[11px] font-bold text-white drop-shadow">Share</span>
+              </button>
+
+              {/* Audio Voiceover Language Switcher Pill */}
+              <button
+                onClick={() => {
+                  const available = currentShort.availableAudio;
+                  const nextIndex = (available.indexOf(audioTrack) + 1) % available.length;
+                  const nextLang = available[nextIndex];
+                  setAudioTrack(nextLang);
+                  showToast(`🗣️ Voiceover switched to ${nextLang}!`);
+                }}
+                className="flex flex-col items-center gap-1 group"
+                title="Tap to switch voiceover language"
+              >
+                <div className="w-12 h-12 rounded-full bg-indigo-900/60 backdrop-blur-xl text-brand-primary-light border border-brand-primary/40 flex items-center justify-center hover:bg-indigo-900/80 active:scale-75 transition-all shadow-neon-purple">
+                  <span className="mat-icon text-2xl">translate</span>
+                </div>
+                <span className="text-[10px] font-extrabold text-brand-verified bg-black/60 px-1.5 py-0.5 rounded-full border border-white/10">
+                  {audioTrack}
+                </span>
+              </button>
+
+              {/* 1-Tap Quick Quiz Trigger */}
+              <button
+                onClick={() => {
+                  setQuizOpen(true);
+                  setQuizAnswer(null);
+                  setQuizSubmitted(false);
+                }}
+                className="relative flex flex-col items-center gap-1 group active:scale-95 transition-transform"
+              >
+                <div className="w-13 h-13 p-3 rounded-full bg-gradient-to-tr from-brand-primary via-indigo-600 to-brand-verified text-white border-2 border-white/30 flex items-center justify-center shadow-neon-green animate-pulse">
+                  <span className="mat-icon text-2xl">quiz</span>
+                </div>
+                <span className="text-[10px] font-black text-brand-gold bg-black/80 px-2 py-0.5 rounded-full border border-brand-gold/40 shadow-sm whitespace-nowrap">
+                  +{currentShort.xpReward} XP
+                </span>
+              </button>
+
+            </div>
+
+            {/* Bottom Left Info Overlay */}
+            <div className="absolute bottom-6 left-3.5 right-20 z-20 space-y-2 pointer-events-auto">
+              
+              {/* Trainer Chip */}
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-brand-primary to-brand-verified flex items-center justify-center text-xs font-bold text-white shadow-md">
+                  {currentShort.trainer.charAt(0)}
+                </div>
+                <div>
+                  <div className="flex items-center gap-1">
+                    <span className="text-xs font-bold text-white drop-shadow">{currentShort.trainer}</span>
+                    <span className="mat-icon text-xs text-brand-verified">verified</span>
+                  </div>
+                  <span className="text-[10px] text-slate-300 drop-shadow">{currentShort.org}</span>
+                </div>
+              </div>
+
+              {/* Title & Badges */}
+              <h3 className="font-headline font-bold text-sm sm:text-base text-white leading-snug drop-shadow-md">
+                {currentShort.title}
+              </h3>
+
+              <div className="flex items-center gap-2 flex-wrap pt-0.5">
+                <span
+                  className="px-2 py-0.5 rounded-full text-[10px] font-bold text-white"
+                  style={{ backgroundColor: currentShort.categoryColor }}
+                >
+                  {currentShort.category}
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-[10px] font-bold text-white">
+                  ⚡ 60s Micro-Skill
+                </span>
+              </div>
+            </div>
+
+            {/* Video Progress Scrubber Bar */}
+            <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-white/20">
+              <div className="h-full bg-brand-primary transition-all duration-300 w-2/3 shadow-neon-purple"></div>
+            </div>
+
+            {/* Up / Down Navigation Controls for Desktop/Tablet */}
+            <div className="hidden sm:flex flex-col gap-2 absolute left-4 top-1/2 -translate-y-1/2 z-30">
+              <button
+                disabled={activeShortIndex === 0}
+                onClick={() => setActiveShortIndex(prev => Math.max(0, prev - 1))}
+                className="w-10 h-10 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md text-white border border-white/15 flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none transition-all"
+                title="Previous Short"
+              >
+                <span className="mat-icon text-2xl">arrow_upward</span>
+              </button>
+              <button
+                disabled={activeShortIndex >= filteredShorts.length - 1}
+                onClick={() => setActiveShortIndex(prev => Math.min(filteredShorts.length - 1, prev + 1))}
+                className="w-10 h-10 rounded-full bg-black/60 hover:bg-black/90 backdrop-blur-md text-white border border-white/15 flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none transition-all"
+                title="Next Short"
+              >
+                <span className="mat-icon text-2xl">arrow_downward</span>
+              </button>
+            </div>
+
+          </div>
+
+          {/* Interactive 1-Question Quick Quiz Modal */}
+          {quizOpen && (
+            <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn">
+              <div className="w-full max-w-md rounded-3xl bg-[#1B1C2A] border-2 border-brand-primary/40 p-5 text-white shadow-2xl space-y-4">
+                
+                {/* Header */}
+                <div className="flex items-center justify-between pb-3 border-b border-white/10">
+                  <div className="flex items-center gap-2">
+                    <span className="w-7 h-7 rounded-xl bg-brand-primary/30 text-brand-primary-light flex items-center justify-center">
+                      <span className="mat-icon text-base">bolt</span>
+                    </span>
+                    <div>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-gold">Instant Verification</span>
+                      <h4 className="font-headline font-bold text-sm text-white">Quick 1-Question Quiz</h4>
+                    </div>
+                  </div>
+                  <button onClick={() => setQuizOpen(false)} className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center text-slate-300">
+                    <span className="mat-icon text-sm">close</span>
+                  </button>
+                </div>
+
+                {/* Question */}
+                <p className="font-headline font-bold text-base text-white leading-snug">
+                  {currentShort.quiz.question}
+                </p>
+
+                {/* Options */}
+                <div className="space-y-2.5">
+                  {currentShort.quiz.options.map((opt, i) => {
+                    let btnStyle = "bg-surface-dark-card border-white/10 hover:border-white/30 text-slate-200";
+                    if (quizSubmitted) {
+                      if (i === currentShort.quiz.correct) {
+                        btnStyle = "bg-brand-verified/25 border-brand-verified text-brand-verified font-bold shadow-neon-green";
+                      } else if (i === quizAnswer) {
+                        btnStyle = "bg-rose-950/60 border-rose-500 text-rose-300";
+                      } else {
+                        btnStyle = "bg-surface-dark-card/50 border-white/5 opacity-50";
+                      }
+                    }
+
+                    return (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => handleAnswerQuiz(i)}
+                        className={`w-full p-3.5 rounded-2xl border text-left text-sm transition-all flex items-center justify-between gap-3 ${btnStyle}`}
+                      >
+                        <span className="flex-1">{opt}</span>
+                        {quizSubmitted && i === currentShort.quiz.correct && (
+                          <span className="w-5 h-5 rounded-full bg-brand-verified text-black flex items-center justify-center shrink-0">
+                            <span className="mat-icon text-xs font-bold">check</span>
+                          </span>
+                        )}
+                        {quizSubmitted && i === quizAnswer && i !== currentShort.quiz.correct && (
+                          <span className="w-5 h-5 rounded-full bg-rose-500 text-white flex items-center justify-center shrink-0">
+                            <span className="mat-icon text-xs">close</span>
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Explanation on submit */}
+                {quizSubmitted && (
+                  <div className="p-3 rounded-2xl bg-white/5 border border-white/10 space-y-1 text-xs">
+                    <span className="font-bold text-brand-gold flex items-center gap-1">
+                      <span className="mat-icon text-sm">lightbulb</span> Why this matters on-site:
+                    </span>
+                    <p className="text-slate-300">{currentShort.quiz.explanation}</p>
+                  </div>
+                )}
+
+                {/* Action button */}
+                <button
+                  type="button"
+                  onClick={() => setQuizOpen(false)}
+                  className="w-full py-3 rounded-2xl bg-brand-primary text-white font-headline font-bold text-sm shadow-neon-purple hover:brightness-110 transition-all"
+                >
+                  {quizSubmitted ? 'Continue Learning →' : 'Cancel'}
+                </button>
+
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+
+    // Bite-Sized Course Player Modal & Visual SOP / Assessment
+    function CoursePlayerModal({ track, isOpen, onClose, onAwardXP, onUpdateTrackProgress, showToast }) {
+      const [playerTab, setPlayerTab] = useState('sop'); // 'video', 'sop', 'quiz', 'checklist'
+      const [checklist, setChecklist] = useState(track?.checklist || []);
+      const [selectedVisualOpt, setSelectedVisualOpt] = useState(null);
+      const [quizDone, setQuizDone] = useState(false);
+
+      if (!isOpen || !track) return null;
+
+      const toggleCheck = (id) => {
+        setChecklist(prev => {
+          const next = prev.map(item => item.id === id ? { ...item, checked: !item.checked } : item);
+          const checkedCount = next.filter(i => i.checked).length;
+          const pct = Math.round((checkedCount / next.length) * 100);
+          if (onUpdateTrackProgress && pct > 0) {
+            onUpdateTrackProgress(track.id, pct);
+          }
+          return next;
+        });
+      };
+
+      const handleVisualAnswer = (opt) => {
+        if (quizDone) return;
+        setSelectedVisualOpt(opt.id);
+        setQuizDone(true);
+        if (opt.correct) {
+          onAwardXP(50);
+          if (onUpdateTrackProgress) {
+            onUpdateTrackProgress(track.id, 50);
+          }
+          showToast('🎯 Superb! Correct tool selected! +50 XP added to passport.');
+          if ('confetti' in window) {
+            window.confetti({ particleCount: 60, spread: 55, origin: { y: 0.6 } });
+          }
+        } else {
+          showToast('⚠️ Incorrect tool! High electrical hazard.');
+        }
+      };
+
+      return (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/85 backdrop-blur-md animate-fadeIn">
+          <div className="relative w-full max-w-2xl rounded-3xl bg-white dark:bg-[#161724] border border-slate-200 dark:border-white/15 p-4 sm:p-6 text-slate-900 dark:text-white shadow-2xl max-h-[92vh] overflow-y-auto no-scrollbar space-y-4">
+            
+            {/* Header */}
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">
+              <div className="flex items-center gap-3">
+                <div
+                  className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
+                  style={{ backgroundColor: track.bg, color: track.color }}
+                >
+                  <span className="mat-icon text-2xl">{track.icon}</span>
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold text-brand-verified uppercase tracking-wider">{track.tag}</span>
+                  <h3 className="font-headline font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight">{track.title}</h3>
+                </div>
+              </div>
+
+              <button onClick={onClose} className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors">
+                <span className="mat-icon text-base">close</span>
+              </button>
+            </div>
+
+            {/* Sub-Tabs: Video Simulation / Illustrated SOP / Picture Quiz / Checklist */}
+            <div className="flex items-center gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 overflow-x-auto no-scrollbar">
+              <button
+                onClick={() => setPlayerTab('sop')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                  playerTab === 'sop' ? 'bg-brand-primary text-white shadow-neon-purple' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="mat-icon text-sm">description</span>
+                <span>Illustrated SOP</span>
+              </button>
+
+              <button
+                onClick={() => setPlayerTab('quiz')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                  playerTab === 'quiz' ? 'bg-brand-primary text-white shadow-neon-purple' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="mat-icon text-sm">photo_library</span>
+                <span>Picture Quiz</span>
+              </button>
+
+              <button
+                onClick={() => setPlayerTab('checklist')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                  playerTab === 'checklist' ? 'bg-brand-primary text-white shadow-neon-purple' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="mat-icon text-sm">fact_check</span>
+                <span>Site Checklist</span>
+              </button>
+
+              <button
+                onClick={() => setPlayerTab('video')}
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
+                  playerTab === 'video' ? 'bg-brand-primary text-white shadow-neon-purple' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <span className="mat-icon text-sm">smart_display</span>
+                <span>Simulator</span>
+              </button>
+            </div>
+
+            {/* TAB 1: Illustrated SOP Cards */}
+            {playerTab === 'sop' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+                  <span>Step-by-Step SOP Standard</span>
+                  <span className="text-amber-600 dark:text-brand-gold font-bold">OSHA & BIS Certified</span>
+                </div>
+
+                <div className="space-y-2.5">
+                  {track.sops.map((sop) => (
+                    <div key={sop.step} className="p-3.5 rounded-2xl bg-slate-50 dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 flex items-start gap-3.5">
+                      <div className="w-8 h-8 rounded-xl bg-brand-primary/10 dark:bg-brand-primary/20 text-brand-primary dark:text-brand-primary-light font-headline font-bold text-sm flex items-center justify-center shrink-0 border border-brand-primary/30">
+                        {sop.step}
+                      </div>
+                      <div className="flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <h4 className="font-headline font-bold text-sm text-slate-900 dark:text-white">{sop.title}</h4>
+                          <span className="mat-icon text-sm text-brand-verified">{sop.icon}</span>
+                        </div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 mt-1 leading-relaxed">{sop.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 2: Picture-Based Visual Assessment (Tap the tool) */}
+            {playerTab === 'quiz' && (
+              <div className="space-y-3.5">
+                <div className="p-3 rounded-2xl bg-brand-primary/10 dark:bg-brand-primary/15 border border-brand-primary/30">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-brand-gold">Visual Low-Literacy Test</span>
+                  <p className="font-headline font-bold text-sm text-slate-900 dark:text-white mt-0.5">{track.visualQuiz.question}</p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {track.visualQuiz.options.map(opt => {
+                    let borderClass = "border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-surface-dark-card text-slate-900 dark:text-white hover:border-brand-primary/40";
+                    if (quizDone) {
+                      if (opt.correct) borderClass = "border-brand-verified bg-brand-verified/20 shadow-neon-green text-brand-verified font-bold";
+                      else if (selectedVisualOpt === opt.id) borderClass = "border-rose-500 bg-rose-500/10 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300";
+                    }
+
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleVisualAnswer(opt)}
+                        className={`p-4 rounded-2xl border-2 text-left flex flex-col items-center justify-center text-center gap-2.5 transition-all ${borderClass}`}
+                      >
+                        <div className="w-16 h-16 rounded-2xl bg-slate-200/60 dark:bg-white/10 text-slate-800 dark:text-white flex items-center justify-center">
+                          <span className="mat-icon text-4xl">{opt.icon}</span>
+                        </div>
+                        <span className="font-headline font-bold text-xs">{opt.name}</span>
+                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200/80 dark:bg-white/10 text-slate-700 dark:text-white font-bold">{opt.tag}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* TAB 3: Site Visual Checklist */}
+            {playerTab === 'checklist' && (
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs px-1">
+                  <span className="text-slate-500 dark:text-slate-400">Pre-Task Safety Verification</span>
+                  <span className="text-brand-verified font-bold">
+                    {checklist.filter(c => c.checked).length} of {checklist.length} Verified
+                  </span>
+                </div>
+
+                <div className="space-y-2">
+                  {checklist.map(item => (
+                    <div
+                      key={item.id}
+                      onClick={() => toggleCheck(item.id)}
+                      className="p-3 rounded-2xl bg-slate-50 dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 flex items-center gap-3 cursor-pointer hover:border-brand-primary/40 transition-all select-none"
+                    >
+                      <div className={`w-6 h-6 rounded-lg flex items-center justify-center border transition-all ${
+                        item.checked ? 'bg-brand-verified border-brand-verified text-black' : 'border-slate-300 dark:border-white/20 bg-white dark:bg-white/5'
+                      }`}>
+                        {item.checked && <span className="mat-icon text-sm font-bold">check</span>}
+                      </div>
+                      <span className={`text-xs flex-1 ${item.checked ? 'line-through text-slate-400 dark:text-slate-500 font-medium' : 'text-slate-700 dark:text-slate-200'}`}>
+                        {item.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => showToast('📄 Printable Site SOP Checklist downloaded to device!')}
+                  className="w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/15 text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 transition-colors"
+                >
+                  <span className="mat-icon text-base">download</span>
+                  <span>Download Visual Checklist PDF</span>
+                </button>
+              </div>
+            )}
+
+            {/* TAB 4: Video / Audio Simulator */}
+            {playerTab === 'video' && (
+              <div className="space-y-3">
+                <div className="relative aspect-video w-full rounded-2xl bg-slate-900 dark:bg-slate-950 border border-slate-200 dark:border-white/15 flex items-center justify-center overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-tr from-brand-primary/30 to-brand-verified/20"></div>
+                  <div className="relative z-10 flex flex-col items-center gap-2">
+                    <div className="w-14 h-14 rounded-full bg-brand-primary flex items-center justify-center shadow-neon-purple animate-pulse">
+                      <span className="mat-icon text-3xl text-white">play_arrow</span>
+                    </div>
+                    <span className="text-xs font-bold text-white">HD Micro-Lesson (3:45 mins)</span>
+                  </div>
+                  <div className="absolute bottom-2 left-3 right-3 flex items-center justify-between text-[11px] text-white/80">
+                    <span>1:12 / 3:45</span>
+                    <span className="bg-black/60 px-2 py-0.5 rounded">Voiceover: Hindi</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Footer Close / Complete */}
+            <div className="pt-2 flex gap-2">
+              <button
+                onClick={onClose}
+                className="w-full py-3 rounded-2xl bg-brand-primary text-white font-headline font-bold text-sm shadow-neon-purple hover:brightness-110 active:scale-95 transition-all"
+              >
+                Close & Return to Dashboard
+              </button>
+            </div>
+
+          </div>
+        </div>
+      );
+    }
+
+    // Courses & Skill Tracks Full Tab View
+    function CoursesView({ user, onSelectTrack, onSpeak }) {
+      return (
+        <div className="space-y-4 pb-24">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h2 className="font-headline font-bold text-xl text-slate-900 dark:text-white">Skill Tracks Catalog</h2>
+              <p className="text-xs text-slate-400">Complete curriculum for NSQF Level 3 & 4 certification</p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-brand-verified/20 text-brand-verified text-xs font-bold">
+              5 Tracks Available
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {SKILL_TRACKS.map(track => (
+              <div
+                key={track.id}
+                onClick={() => onSelectTrack(track)}
+                className="group cursor-pointer p-4 rounded-2xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 hover:border-brand-primary/50 shadow-md transition-all active:scale-[0.99] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div
+                    className="w-13 h-13 rounded-2xl flex items-center justify-center shrink-0 shadow-md p-2"
+                    style={{ backgroundColor: track.bg, color: track.color }}
+                  >
+                    <span className="mat-icon text-3xl">{track.icon}</span>
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-brand-verified">{track.tag}</span>
+                      <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-white/10 text-slate-300">{track.badge}</span>
+                    </div>
+                    <h3 className="font-headline font-bold text-base text-slate-900 dark:text-white group-hover:text-brand-primary-light transition-colors">
+                      {track.title}
+                    </h3>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{track.titleHi}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between w-full sm:w-auto gap-4 self-stretch sm:self-center border-t sm:border-t-0 pt-2 sm:pt-0 border-white/5">
+                  <div className="text-left sm:text-right">
+                    <span className="text-xs font-bold text-slate-900 dark:text-white block">{getUserTrackProgress(user, track.id)}% Done</span>
+                    <span className="text-[11px] text-brand-gold font-medium">+{track.xp} XP</span>
+                  </div>
+                  <button className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-neon-purple group-hover:brightness-110 flex items-center gap-1">
+                    <span>Open SOP</span>
+                    <span className="mat-icon text-sm">arrow_forward</span>
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    // Digital Skill Wallet & QR Code Verified Card
+    function WalletView({ user, onAwardXP, showToast }) {
+      const [qrModal, setQrModal] = useState(false);
+      const [cardTilt, setCardTilt] = useState({ x: 0, y: 0 });
+
+      const handleMouseMove = (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        setCardTilt({ x: x * 15, y: -y * 15 });
+      };
+
+      const handleMouseLeave = () => {
+        setCardTilt({ x: 0, y: 0 });
+      };
+
+      return (
+        <div className="space-y-5 pb-24">
+          
+          {/* Header */}
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <div className="flex items-center gap-1.5">
+                <span className="mat-icon text-brand-verified text-xl">verified_user</span>
+                <h2 className="font-headline font-bold text-xl text-slate-900 dark:text-white">National Skill Passport</h2>
+              </div>
+              <p className="text-xs text-slate-400">Govt. Recognized NSQF Level 4 Official Worker ID</p>
+            </div>
+            <button
+              onClick={() => showToast('🔄 Passport synchronized with Skill India Digital!')}
+              className="p-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-300"
+              title="Sync with Govt Registry"
+            >
+              <span className="mat-icon text-lg">sync</span>
+            </button>
+          </div>
+
+          {/* 3D Holographic Verified Card */}
+          <div
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            style={{
+              transform: `perspective(1000px) rotateY(${cardTilt.x}deg) rotateX(${cardTilt.y}deg)`
+            }}
+            className="holo-card rounded-3xl p-5 sm:p-6 text-white border border-white/20 shadow-2xl transition-transform duration-200"
+          >
+            <div className="holo-shimmer"></div>
+
+            {/* Top Card Row */}
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-brand-primary flex items-center justify-center font-bold text-white shadow-neon-purple">
+                  ⚡
+                </div>
+                <div>
+                  <h3 className="font-headline font-bold text-base text-white tracking-wide">LMS Verified Worker ID</h3>
+                  <p className="text-[10px] text-brand-verified font-medium">Govt. of India Recognized • Skill India</p>
+                </div>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-brand-verified/20 border border-brand-verified/40 text-brand-verified text-[10px] font-extrabold flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-brand-verified animate-ping"></span>
+                ACTIVE
+              </span>
+            </div>
+
+            {/* Worker Identity Details */}
+            <div className="flex items-center gap-4 py-3 border-y border-white/10">
+              <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-primary via-indigo-500 to-brand-verified p-0.5 shadow-lg shrink-0">
+                <div className="w-full h-full rounded-2xl bg-slate-900 flex items-center justify-center font-headline font-bold text-xl text-white">
+                  RS
+                </div>
+                <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-brand-verified text-black flex items-center justify-center font-bold text-[10px]">
+                  ✓
+                </div>
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <h4 className="font-headline font-bold text-lg text-white leading-tight truncate">{user.name}</h4>
+                <p className="text-xs text-brand-primary-light font-semibold">{user.trade} (Level 3/4)</p>
+                <div className="flex items-center gap-2 mt-1 text-[11px] text-slate-300 font-mono">
+                  <span>{user.idNumber}</span> • <span>DL Grade A</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Core Metrics Grid */}
+            <div className="grid grid-cols-3 gap-2 my-4 text-center">
+              <div className="p-2 rounded-xl bg-white/5 border border-white/5">
+                <span className="text-[10px] text-slate-400 block">Safety Score</span>
+                <span className="font-headline font-bold text-base text-brand-verified">98%</span>
+              </div>
+              <div className="p-2 rounded-xl bg-white/5 border border-white/5">
+                <span className="text-[10px] text-slate-400 block">Experience</span>
+                <span className="font-headline font-bold text-base text-white">142 Hrs</span>
+              </div>
+              <div className="p-2 rounded-xl bg-white/5 border border-white/5">
+                <span className="text-[10px] text-slate-400 block">Validity</span>
+                <span className="font-headline font-bold text-base text-brand-gold">2027</span>
+              </div>
+            </div>
+
+            {/* QR Code Scan Section */}
+            <div
+              onClick={() => setQrModal(true)}
+              className="cursor-pointer p-3 rounded-2xl bg-black/40 border border-white/10 hover:border-brand-verified/50 flex items-center justify-between gap-3 transition-colors"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center">
+                  {/* Miniature SVG QR code */}
+                  <svg className="w-8 h-8" viewBox="0 0 24 24" fill="black">
+                    <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm8-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14-2h4v4h-4v-4zm-6 0h4v2h-4v-2zm4 4h4v4h-4v-4zm-4 2h2v2h-2v-2zm0-4h2v2h-2v-2z"/>
+                  </svg>
+                </div>
+                <div>
+                  <span className="font-headline font-bold text-xs text-white flex items-center gap-1">
+                    Instant On-Site QR Verification <span className="mat-icon text-xs text-brand-verified">lock</span>
+                  </span>
+                  <p className="text-[10px] text-slate-400">Scan by site safety officer or contractor</p>
+                </div>
+              </div>
+              <span className="text-xs text-brand-verified font-bold">Tap QR →</span>
+            </div>
+
+          </div>
+
+          {/* Quick Actions Bar (Download, WhatsApp, Copy Link) */}
+          <div className="grid grid-cols-3 gap-2">
+            <button
+              onClick={() => showToast('📥 Verified Worker Card PDF downloaded!')}
+              className="py-2.5 px-3 rounded-xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-slate-200 flex flex-col items-center gap-1 hover:border-brand-primary"
+            >
+              <span className="mat-icon text-base text-brand-primary-light">download</span>
+              <span>Download</span>
+            </button>
+
+            <button
+              onClick={() => showToast('📲 Opening WhatsApp to share Verified Passport link...')}
+              className="py-2.5 px-3 rounded-xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-slate-200 flex flex-col items-center gap-1 hover:border-brand-verified"
+            >
+              <span className="mat-icon text-base text-brand-verified">share</span>
+              <span>WhatsApp</span>
+            </button>
+
+            <button
+              onClick={() => {
+                navigator.clipboard?.writeText('https://lms.skills.in/id/rahul-88219');
+                showToast('🔗 Verification link copied: https://lms.skills.in/id/rahul-88219');
+              }}
+              className="py-2.5 px-3 rounded-xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 text-xs font-semibold text-slate-800 dark:text-slate-200 flex flex-col items-center gap-1 hover:border-brand-gold"
+            >
+              <span className="mat-icon text-base text-brand-gold">content_copy</span>
+              <span>Copy Link</span>
+            </button>
+          </div>
+
+          {/* Earned Skill Badges Grid */}
+          <div>
+            <h3 className="font-headline font-bold text-base text-slate-900 dark:text-white mb-2.5 px-1">
+              Earned Skill Badges (4)
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5">
+              {user.badges.map(b => (
+                <div key={b.id} className="p-3 rounded-2xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-brand-primary/20 text-brand-primary-light flex items-center justify-center shrink-0">
+                    <span className="mat-icon text-2xl">{b.icon}</span>
+                  </div>
+                  <div>
+                    <h4 className="font-headline font-bold text-xs text-slate-900 dark:text-white">{b.name}</h4>
+                    <span className="text-[10px] text-brand-verified font-medium block">{b.level}</span>
+                    <span className="text-[9px] text-slate-500">{b.date}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* QR Verification Modal */}
+          {qrModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn">
+              <div className="w-full max-w-sm rounded-3xl bg-[#1B1C2A] border border-white/20 p-6 text-white text-center space-y-4">
+                <div className="flex items-center justify-between">
+                  <h4 className="font-headline font-bold text-base text-white">On-Site QR Verification</h4>
+                  <button onClick={() => setQrModal(false)} className="w-7 h-7 rounded-full bg-white/10 flex items-center justify-center">
+                    <span className="mat-icon text-sm">close</span>
+                  </button>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-white mx-auto inline-block shadow-neon-green">
+                  {/* Large High-Contrast QR SVG */}
+                  <svg className="w-48 h-48" viewBox="0 0 24 24" fill="black">
+                    <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm8-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm14-2h4v4h-4v-4zm-6 0h4v2h-4v-2zm4 4h4v4h-4v-4zm-4 2h2v2h-2v-2zm0-4h2v2h-2v-2z"/>
+                  </svg>
+                </div>
+
+                <div className="space-y-1">
+                  <p className="font-headline font-bold text-sm text-white">Rahul Sharma • #KP-IND-88219</p>
+                  <p className="text-xs text-brand-verified font-mono">0x89aF...4C21 (Live On-Chain Hash)</p>
+                  <p className="text-[11px] text-slate-400">Site Engineer can scan with any phone camera.</p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    showToast('✅ Supervisor Stamp: Verified by L&T Site Office!');
+                    setQrModal(false);
+                  }}
+                  className="w-full py-2.5 rounded-xl bg-brand-verified text-black font-headline font-bold text-xs shadow-neon-green"
+                >
+                  Simulate On-Site Supervisor Check
+                </button>
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    // Jobs & Skill Opportunities Tab
+    function JobsView({ onAwardXP, showToast }) {
+      return (
+        <div className="space-y-4 pb-24">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h2 className="font-headline font-bold text-xl text-slate-900 dark:text-white">Certified Worker Jobs</h2>
+              <p className="text-xs text-slate-400">Exclusive priority hiring for verified LMS cardholders</p>
+            </div>
+            <span className="px-2.5 py-1 rounded-full bg-brand-gold/20 text-brand-gold text-xs font-bold">
+              +35% Avg Salary
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {JOBS_DATA.map(job => (
+              <div
+                key={job.id}
+                className="p-4 rounded-2xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 hover:border-brand-primary/40 shadow-md space-y-3"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <span className="text-[10px] font-bold text-brand-verified uppercase tracking-wider">
+                      {job.company}
+                    </span>
+                    <h3 className="font-headline font-bold text-base text-slate-900 dark:text-white">{job.title}</h3>
+                    <p className="text-xs text-slate-400 flex items-center gap-1 mt-0.5">
+                      <span className="mat-icon text-xs">location_on</span> {job.location}
+                    </p>
+                  </div>
+                  <div className="text-right">
+                    <span className="font-headline font-bold text-sm text-brand-gold">{job.salary}</span>
+                    <span className="text-[10px] text-brand-verified font-medium block">{job.openings}</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between pt-2 border-t border-white/5 text-xs">
+                  <span className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 text-[11px]">
+                    <span className="mat-icon text-xs text-brand-verified">verified</span> {job.badgeRequired}
+                  </span>
+                  
+                  <button
+                    onClick={() => {
+                      showToast(`🚀 Applied to ${job.company} with your verified Skill Passport!`);
+                      if ('confetti' in window) {
+                        window.confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+                      }
+                    }}
+                    className="px-3.5 py-1.5 rounded-xl bg-brand-primary hover:brightness-110 text-white font-bold text-xs shadow-neon-purple active:scale-95 transition-all"
+                  >
+                    1-Tap Apply
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+
+    // Root Application Orchestrator
+    function App() {
+      const [viewMode, setViewMode] = useState('mobile'); // 'mobile' | 'desktop'
+      const [theme, setTheme] = useState('dark');
+      const [lang, setLang] = useState('en');
+      const [activeTab, setActiveTab] = useState('home');
+      const [isLoggedIn, setIsLoggedIn] = useState(false);
+      const [onboardingOpen, setOnboardingOpen] = useState(false);
+      const [toast, setToast] = useState(null);
+      const [speakingText, setSpeakingText] = useState(null);
+      const [activeTrackModal, setActiveTrackModal] = useState(null);
+      const [activeShortIndex, setActiveShortIndex] = useState(0);
+
+      // User State
+      const [user, setUser] = useState({
+        name: 'Rahul Sharma',
+        phone: '98765 43210',
+        trade: 'Electrician',
+        tradeId: 'electrician',
+        idNumber: '#KP-IND-88219',
+        xp: 2450,
+        xpMax: 3000,
+        streak: 5,
+        safetyScore: 98,
+        hours: 142,
+        trackProgress: {
+          'track-safety': 80,
+          'track-electric': 75,
+          'track-logistics': 40,
+          'track-construction': 25,
+          'track-finance': 90
+        },
+        badges: [
+          { id: 'arc', name: 'Arc Flash Hero', icon: 'electric_bolt', level: 'Grade A', date: 'Nov 2026' },
+          { id: 'pass', name: 'PASS Fire Extinguisher', icon: 'fire_extinguisher', level: 'Certified', date: 'Oct 2026' },
+          { id: 'ppe', name: '100% PPE Streak', icon: 'hard_hat', level: '15 Days', date: 'Nov 2026' },
+          { id: 'esic', name: 'Digital Wage & PF', icon: 'account_balance_wallet', level: 'Verified', date: 'Sep 2026' }
+        ]
+      });
+
+      const showToast = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3500);
+      };
+
+      const handleAwardXP = (amount) => {
+        setUser(prev => {
+          const newXp = prev.xp + amount;
+          const updated = { ...prev, xp: newXp };
+          saveUserToDB(updated);
+          return updated;
+        });
+      };
+
+      const handleUpdateTrackProgress = (trackId, newPercent) => {
+        setUser(prev => {
+          const prevProg = prev.trackProgress || {};
+          const currentVal = prevProg[trackId] || 0;
+          const updatedVal = Math.min(100, Math.max(currentVal, newPercent));
+          const updatedProg = { ...prevProg, [trackId]: updatedVal };
+          const updated = { ...prev, trackProgress: updatedProg };
+          saveUserToDB(updated);
+          return updated;
+        });
+      };
+
+      const handleSpeak = (text) => {
+        setSpeakingText(text);
+        speakText(text, lang);
+        setTimeout(() => setSpeakingText(null), 4000);
+      };
+
+      const toggleTheme = () => {
+        const next = theme === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+        if (next === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+        } else {
+          document.documentElement.classList.remove('light');
+          document.documentElement.classList.add('dark');
+        }
+      };
+
+      const handleLogout = () => {
+        setIsLoggedIn(false);
+        showToast('Logged out successfully.');
+      };
+
+      if (!isLoggedIn) {
+        return (
+          <div className={`min-h-screen transition-colors duration-200 ${theme === 'dark' ? 'dark' : ''}`}>
+            <LoginPage
+              lang={lang}
+              setLang={setLang}
+              theme={theme}
+              toggleTheme={toggleTheme}
+              onLoginSuccess={(loggedUser) => {
+                setUser(loggedUser);
+                setIsLoggedIn(true);
+                showToast(`🎉 Welcome ${loggedUser.name}! (${loggedUser.trade})`);
+                if ('confetti' in window) {
+                  window.confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
+                }
+              }}
+              showToast={showToast}
+            />
+            {toast && (
+              <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-slate-800/95 border border-brand-primary/40 text-white shadow-2xl flex items-center gap-2 animate-bounce">
+                <span className="mat-icon text-brand-verified text-lg">check_circle</span>
+                <span className="text-xs font-bold">{toast}</span>
+              </div>
+            )}
+          </div>
+        );
+      }
+
+      return (
+        <div className={`min-h-screen flex flex-col transition-colors duration-200 ${
+          theme === 'dark' ? 'bg-[#0E0F19] text-[#E2E1F0]' : 'bg-[#F8F9FE] text-slate-900'
+        }`}>
+          
+          {/* Top Global Device Bar */}
+          <TopDeviceBar
+            viewMode={viewMode}
+            setViewMode={setViewMode}
+            theme={theme}
+            toggleTheme={toggleTheme}
+            lang={lang}
+            setLang={setLang}
+            user={user}
+            onOpenProfile={() => setActiveTab('wallet')}
+            onOpenOnboarding={() => setOnboardingOpen(true)}
+            onLogout={handleLogout}
+            speakingText={speakingText}
+          />
+
+                    {/* MAIN DESKTOP WORKSPACE */}
+          <div className="flex-1 flex justify-center w-full">
+            <div className="w-full max-w-7xl mx-auto flex">
+              
+              {/* Desktop Sidebar */}
+              <DesktopSidebar
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
+                lang={lang}
+                onOpenOnboarding={() => setOnboardingOpen(true)}
+                onLogout={handleLogout}
+              />
+
+              {/* Desktop Content Canvas */}
+              <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-5xl">
+                {activeTab === 'home' && (
+                  <HomeView
+                    user={user}
+                    lang={lang}
+                    onSelectTrack={(tr) => setActiveTrackModal(tr)}
+                    onOpenShorts={() => setActiveTab('shorts')}
+                    onOpenWallet={() => setActiveTab('wallet')}
+                    onOpenJobs={() => setActiveTab('jobs')}
+                    onSpeak={handleSpeak}
+                  />
+                )}
+
+                {activeTab === 'shorts' && (
+                  <div className="max-w-md mx-auto">
+                    <ShortsView
+                      activeShortIndex={activeShortIndex}
+                      setActiveShortIndex={setActiveShortIndex}
+                      lang={lang}
+                      onAwardXP={handleAwardXP}
+                      showToast={showToast}
+                    />
+                  </div>
+                )}
+
+                {activeTab === 'courses' && (
+                  <CoursesView
+                    user={user}
+                    onSelectTrack={(tr) => setActiveTrackModal(tr)}
+                    onSpeak={handleSpeak}
+                  />
+                )}
+
+                {activeTab === 'wallet' && (
+                  <div className="max-w-xl mx-auto">
+                    <WalletView
+                      user={user}
+                      onAwardXP={handleAwardXP}
+                      showToast={showToast}
+                    />
+                  </div>
+                )}
+
+                {activeTab === 'jobs' && (
+                  <JobsView
+                    onAwardXP={handleAwardXP}
+                    showToast={showToast}
+                  />
+                )}
+              </main>
+            </div>
+          </div>
+
+          {/* Onboarding & Frictionless Login Modal */}
+          <OnboardingModal
+            isOpen={onboardingOpen}
+            onClose={() => setOnboardingOpen(false)}
+            lang={lang}
+            setLang={setLang}
+            user={user}
+            setUser={setUser}
+            showToast={showToast}
+          />
+
+          {/* Interactive Course Player & Visual SOP Modal */}
+          <CoursePlayerModal
+            track={activeTrackModal}
+            isOpen={!!activeTrackModal}
+            onClose={() => setActiveTrackModal(null)}
+            onAwardXP={handleAwardXP}
+            onUpdateTrackProgress={handleUpdateTrackProgress}
+            showToast={showToast}
+          />
+
+          {/* Global Floating Toast */}
+          {toast && (
+            <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-surface-dark-card/95 border border-brand-primary/40 text-white shadow-2xl flex items-center gap-2 animate-bounce">
+              <span className="mat-icon text-brand-verified text-lg">check_circle</span>
+              <span className="text-xs font-bold">{toast}</span>
+            </div>
+          )}
+
+        </div>
+      );
+    }
+
+    // Mount to DOM
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
