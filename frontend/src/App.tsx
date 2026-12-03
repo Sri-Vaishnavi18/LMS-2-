@@ -1,0 +1,189 @@
+import React, { useState } from 'react';
+import { useAuth } from './hooks/useAuth';
+import { useTheme } from './hooks/useTheme';
+import { useAudioTTS } from './hooks/useAudioTTS';
+import { getTranslations } from './i18n/translations';
+import { SkillTrack } from './types';
+
+import { TopDeviceBar } from './components/common/TopDeviceBar';
+import { DesktopSidebar } from './components/common/DesktopSidebar';
+import { BottomNav } from './components/common/BottomNav';
+import { Toast } from './components/common/Toast';
+
+import { CoursePlayerModal } from './components/modals/CoursePlayerModal';
+import { OnboardingModal } from './components/modals/OnboardingModal';
+import { WorkerToolkitModal } from './components/modals/WorkerToolkitModal';
+
+import { HomeView } from './views/HomeView';
+import { ShortsView } from './views/ShortsView';
+import { CoursesView } from './views/CoursesView';
+import { WalletView } from './views/WalletView';
+import { JobsView } from './views/JobsView';
+import { SupervisorView } from './views/SupervisorView';
+import { LoginPage } from './views/LoginPage';
+
+export function App() {
+  const [lang, setLang] = useState('en');
+  const [activeTab, setActiveTab] = useState('home');
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [toolkitOpen, setToolkitOpen] = useState(false);
+  const [activeTrackModal, setActiveTrackModal] = useState<SkillTrack | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const { theme, toggleTheme } = useTheme();
+  const { speak } = useAudioTTS(lang);
+  const {
+    isLoggedIn,
+    user,
+    setUser,
+    login,
+    logout,
+    awardXP,
+    updateTrackProgress,
+    isOnline,
+    pendingSyncCount,
+    triggerSync
+  } = useAuth();
+
+  const t = getTranslations(lang);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast(null), 3500);
+  };
+
+  // If not logged in, display full Gateway LoginPage
+  if (!isLoggedIn) {
+    return (
+      <LoginPage
+        lang={lang}
+        setLang={setLang}
+        theme={theme}
+        toggleTheme={toggleTheme}
+        t={t}
+        onLoginSuccess={(authedUser) => login(authedUser)}
+        showToast={showToast}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col bg-surface-light-base dark:bg-surface-dark-base text-slate-900 dark:text-white transition-colors duration-200">
+      
+      {/* Top Header */}
+      <TopDeviceBar
+        user={user}
+        lang={lang}
+        setLang={setLang}
+        theme={theme}
+        toggleTheme={toggleTheme}
+        onOpenOnboarding={() => setOnboardingOpen(true)}
+        onOpenToolkit={() => setToolkitOpen(true)}
+        isOnline={isOnline}
+        pendingSyncCount={pendingSyncCount}
+        onTriggerSync={async () => {
+          const res = await triggerSync();
+          showToast(res.synced > 0 ? `✅ Synced ${res.synced} offline actions!` : '☁️ Everything is up to date!');
+        }}
+        onLogout={logout}
+        onSpeak={speak}
+      />
+
+      <div className="flex-1 flex w-full max-w-7xl mx-auto">
+        {/* Desktop Sidebar Navigation */}
+        <DesktopSidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          t={t}
+          onOpenToolkit={() => setToolkitOpen(true)}
+        />
+
+        {/* Main Content Area */}
+        <main className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full">
+          {activeTab === 'home' && (
+            <HomeView
+              user={user}
+              lang={lang}
+              t={t}
+              onSelectTrack={(tr) => setActiveTrackModal(tr)}
+              onOpenShorts={() => setActiveTab('shorts')}
+              onOpenWallet={() => setActiveTab('wallet')}
+              onOpenJobs={() => setActiveTab('jobs')}
+              onSpeak={speak}
+            />
+          )}
+
+          {activeTab === 'shorts' && (
+            <ShortsView
+              onAwardXP={awardXP}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'courses' && (
+            <CoursesView
+              user={user}
+              onSelectTrack={(tr) => setActiveTrackModal(tr)}
+              onSpeak={speak}
+            />
+          )}
+
+          {activeTab === 'wallet' && (
+            <WalletView
+              user={user}
+              setUser={setUser}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'jobs' && (
+            <JobsView
+              user={user}
+              onAwardXP={awardXP}
+              showToast={showToast}
+            />
+          )}
+
+          {activeTab === 'supervisor' && (
+            <SupervisorView showToast={showToast} />
+          )}
+        </main>
+      </div>
+
+      {/* Mobile Bottom Dock Navigation */}
+      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} t={t} />
+
+      {/* Modals */}
+      <CoursePlayerModal
+        track={activeTrackModal}
+        isOpen={!!activeTrackModal}
+        onClose={() => setActiveTrackModal(null)}
+        onAwardXP={awardXP}
+        onUpdateTrackProgress={updateTrackProgress}
+        showToast={showToast}
+      />
+
+      <OnboardingModal
+        isOpen={onboardingOpen}
+        onClose={() => setOnboardingOpen(false)}
+        lang={lang}
+        setLang={setLang}
+        user={user}
+        setUser={setUser}
+        showToast={showToast}
+      />
+
+      <WorkerToolkitModal
+        isOpen={toolkitOpen}
+        onClose={() => setToolkitOpen(false)}
+        t={t}
+      />
+
+      {/* Global Toast */}
+      <Toast message={toast} />
+
+    </div>
+  );
+}
+
+export default App;

@@ -1,7 +1,7 @@
 @echo off
 cd /d "%~dp0"
 echo ===================================================================
-echo   Kaushal Pro LMS - Starting Local Server on Port 8080
+echo   LMS - Starting Local Server on Port 8080
 echo ===================================================================
 echo.
 echo Server URL: http://localhost:8080/

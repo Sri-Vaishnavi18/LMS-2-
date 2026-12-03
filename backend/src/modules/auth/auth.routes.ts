@@ -1,0 +1,186 @@
+import { Router, Request, Response } from 'express';
+import crypto from 'crypto';
+import jwt from 'jsonwebtoken';
+import { prisma } from '../../prisma/client.js';
+
+const router = Router();
+const JWT_SECRET = process.env.JWT_SECRET || 'lms_super_secret_jwt_key_2026';
+
+function hashPassword(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `${salt}:${derived}`;
+}
+
+function verifyPassword(password: string, storedHash: string): boolean {
+  const parts = storedHash.split(':');
+  if (parts.length !== 2) return false;
+  const [salt, keyHex] = parts;
+  const keyBuf = Buffer.from(keyHex, 'hex');
+  const derivedBuf = crypto.scryptSync(password, salt, 64);
+  if (keyBuf.length !== derivedBuf.length) return false;
+  return crypto.timingSafeEqual(keyBuf, derivedBuf);
+}
+
+/**
+ * POST /api/v1/auth/login
+ * Body: { phone: string, password: string }
+ */
+router.post('/login', async (req: Request, res: Response): Promise<void> => {
+  const { phone, password } = req.body;
+  const cleanPhone = (phone || '').replace(/[^0-9]/g, '').slice(-10);
+
+  if (!cleanPhone || cleanPhone.length < 10) {
+    res.status(400).json({ error: 'Please provide a valid 10-digit mobile number' });
+    return;
+  }
+
+  if (!password || typeof password !== 'string') {
+    res.status(400).json({ error: 'Please enter your password' });
+    return;
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { phoneNumber: cleanPhone },
+    include: { badges: true }
+  });
+
+  if (!user) {
+    res.status(404).json({
+      error: `No worker account registered for +91 ${cleanPhone}. Please switch to New Worker registration.`,
+      needsRegistration: true
+    });
+    return;
+  }
+
+  if (!user.passwordHash || !verifyPassword(password, user.passwordHash)) {
+    res.status(401).json({ error: 'Incorrect password. Please check and try again.' });
+    return;
+  }
+
+  const token = jwt.sign(
+    { userId: user.id, phone: user.phoneNumber },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+
+  const { passwordHash: _ph, ...safeUser } = user;
+
+  res.json({
+    success: true,
+    token,
+    user: {
+      ...safeUser,
+      trackProgress: JSON.parse(user.trackProgress || '{}'),
+      activeCourse: user.activeCourse ? JSON.parse(user.activeCourse) : null
+    }
+  });
+});
+
+/**
+ * POST /api/v1/auth/register
+ * Body: { name, phone, password, trade, tradeId, city, level }
+ */
+router.post('/register', async (req: Request, res: Response): Promise<void> => {
+  const { name, phone, password, trade, tradeId, city, level } = req.body;
+  const cleanPhone = (phone || '').replace(/[^0-9]/g, '').slice(-10);
+
+  if (!name || !name.trim()) {
+    res.status(400).json({ error: 'Full name is required' });
+    return;
+  }
+
+  if (!cleanPhone || cleanPhone.length < 10) {
+    res.status(400).json({ error: 'Valid 10-digit mobile number is required' });
+    return;
+  }
+
+  if (!password || typeof password !== 'string' || password.length < 4) {
+    res.status(400).json({ error: 'Password must be at least 4 characters long' });
+    return;
+  }
+
+  // Duplicate check
+  const existing = await prisma.user.findUnique({
+    where: { phoneNumber: cleanPhone }
+  });
+
+  if (existing) {
+    res.status(409).json({
+      error: `An account already exists for +91 ${cleanPhone} (${existing.name}). Please sign in instead.`
+    });
+    return;
+  }
+
+  const nameParts = name.trim().split(' ').filter(Boolean);
+  const initials = nameParts.length > 1
+    ? (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase()
+    : name.trim().slice(0, 2).toUpperCase();
+
+  const randomId = '#LMS-IND-' + Math.floor(10000 + Math.random() * 90000);
+
+  const initialTrackProgress = {
+    'track-safety': 0,
+    'track-electric': 0,
+    'track-logistics': 0,
+    'track-construction': 0,
+    'track-finance': 0
+  };
+
+  const initialActiveCourse = {
+    id: "track-electric",
+    title: `${trade || 'Industrial'} Diagnostics & Safety Standard`,
+    moduleCurrent: 1,
+    moduleTotal: 5,
+    moduleTitle: "Basic Equipment Safety & Standard Tools",
+    progress: 0
+  };
+
+  const newUser = await prisma.user.create({
+    data: {
+      name: name.trim(),
+      initials,
+      phoneNumber: cleanPhone,
+      passwordHash: hashPassword(password),
+      trade: trade || 'Electrician',
+      tradeId: tradeId || 'electrician',
+      idNumber: randomId,
+      city: city || 'Delhi NCR',
+      level: level || 'NSQF L1 Certified',
+      xp: 100,
+      xpMax: 1000,
+      streak: 1,
+      safetyScore: 100,
+      hours: 0,
+      trackProgress: JSON.stringify(initialTrackProgress),
+      activeCourse: JSON.stringify(initialActiveCourse),
+      badges: {
+        create: [
+          { badgeId: 'rookie', name: 'Rookie Learner', icon: 'school', level: 'Level 1', date: 'Joined Today', signature: 'SIG_NSQF_ROOKIE' },
+          { id: undefined, badgeId: 'welcome', name: 'Skill India Registered', icon: 'verified', level: 'Verified', date: 'Nov 2026', signature: 'SIG_NSQF_SKILL_INDIA' }
+        ]
+      }
+    },
+    include: { badges: true }
+  });
+
+  const token = jwt.sign(
+    { userId: newUser.id, phone: newUser.phoneNumber },
+    JWT_SECRET,
+    { expiresIn: '30d' }
+  );
+
+  const { passwordHash: _ph, ...safeUser } = newUser;
+
+  res.status(201).json({
+    success: true,
+    token,
+    user: {
+      ...safeUser,
+      trackProgress: initialTrackProgress,
+      activeCourse: initialActiveCourse
+    }
+  });
+});
+
+export const authRouter = router;
