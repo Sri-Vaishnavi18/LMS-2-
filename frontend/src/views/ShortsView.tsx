@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { ShortVideo } from '../types';
 import { SHORTS_DATA } from '../data/shorts';
+import { api } from '../services/api';
 
 interface ShortsViewProps {
   onAwardXP: (amount: number) => void;
@@ -9,6 +10,7 @@ interface ShortsViewProps {
 }
 
 export const ShortsView: React.FC<ShortsViewProps> = ({ onAwardXP, showToast }) => {
+  const [shortsList, setShortsList] = useState<ShortVideo[]>(SHORTS_DATA);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [likes, setLikes] = useState<Record<number, number>>({});
   const [hasLiked, setHasLiked] = useState<Record<number, boolean>>({});
@@ -25,17 +27,25 @@ export const ShortsView: React.FC<ShortsViewProps> = ({ onAwardXP, showToast }) 
     }
   });
 
-  const currentShort = SHORTS_DATA[currentIndex];
+  useEffect(() => {
+    api.getShorts().then(res => {
+      if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+        setShortsList(res.data);
+      }
+    }).catch(() => {});
+  }, []);
+
+  const currentShort = shortsList[currentIndex] || shortsList[0];
 
   const handleNext = () => {
-    setCurrentIndex(prev => (prev + 1) % SHORTS_DATA.length);
+    setCurrentIndex(prev => (prev + 1) % shortsList.length);
     setQuizOpen(false);
     setSelectedAnswer(null);
     setQuizSubmitted(false);
   };
 
   const handlePrev = () => {
-    setCurrentIndex(prev => (prev - 1 + SHORTS_DATA.length) % SHORTS_DATA.length);
+    setCurrentIndex(prev => (prev - 1 + shortsList.length) % shortsList.length);
     setQuizOpen(false);
     setSelectedAnswer(null);
     setQuizSubmitted(false);
@@ -93,12 +103,23 @@ export const ShortsView: React.FC<ShortsViewProps> = ({ onAwardXP, showToast }) 
             <span>{lowDataMode ? 'Low-Data Audio Mode ON' : 'Switch to Low-Data Mode'}</span>
           </button>
 
-          <div className="w-20 h-20 rounded-full bg-brand-primary/30 border border-brand-primary flex items-center justify-center animate-pulse mb-3">
-            <span className="mat-icon text-4xl text-white">{lowDataMode ? 'graphic_eq' : 'play_arrow'}</span>
-          </div>
-          <span className="text-xs font-bold text-white/90 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md">
-            {lowDataMode ? 'Audio-Only Lesson (120 KB)' : '60s Micro-Skill Demo'}
-          </span>
+          {currentShort.videoUrl && !lowDataMode ? (
+            <video
+              src={currentShort.videoUrl}
+              controls
+              playsInline
+              className="w-full max-h-[300px] rounded-xl bg-black/80 border border-white/15 mb-2"
+            />
+          ) : (
+            <>
+              <div className="w-20 h-20 rounded-full bg-brand-primary/30 border border-brand-primary flex items-center justify-center mb-3">
+                <span className="mat-icon text-4xl text-white">{lowDataMode ? 'graphic_eq' : 'play_arrow'}</span>
+              </div>
+              <span className="text-xs font-bold text-white/90 bg-black/40 px-3 py-1 rounded-full backdrop-blur-md">
+                {lowDataMode ? 'Audio-Only Lesson (120 KB)' : '60s Micro-Skill Demo'}
+              </span>
+            </>
+          )}
         </div>
 
         {/* Floating Right Interaction Rail */}
@@ -119,7 +140,7 @@ export const ShortsView: React.FC<ShortsViewProps> = ({ onAwardXP, showToast }) 
             onClick={() => setQuizOpen(true)}
             className="flex flex-col items-center gap-1 text-xs"
           >
-            <div className="w-11 h-11 rounded-full bg-brand-primary flex items-center justify-center shadow-neon-purple">
+            <div className="w-11 h-11 rounded-full bg-brand-primary flex items-center justify-center">
               <span className="mat-icon text-xl text-white">quiz</span>
             </div>
             <span className="text-[10px] font-bold">Quiz</span>
@@ -182,7 +203,7 @@ export const ShortsView: React.FC<ShortsViewProps> = ({ onAwardXP, showToast }) 
             </button>
             <button
               onClick={handleNext}
-              className="flex-1 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary-light text-white text-xs font-bold flex items-center justify-center gap-1 shadow-neon-purple"
+              className="flex-1 py-2 rounded-xl bg-brand-primary hover:bg-brand-primary-light text-white text-xs font-bold flex items-center justify-center gap-1"
             >
               <span>Next Skill</span>
               <span className="mat-icon text-sm">arrow_downward</span>

@@ -9,20 +9,20 @@ export default {
     extend: {
       colors: {
         brand: {
-          primary: '#6366F1',
-          'primary-light': '#818CF8',
-          'primary-dark': '#4F46E5',
-          verified: '#00D084',
+          primary: '#2563EB',
+          'primary-light': '#3B82F6',
+          'primary-dark': '#1D4ED8',
+          verified: '#10B981',
           alert: '#EF4444',
-          gold: '#F59E0B'
+          gold: '#D97706'
         },
         surface: {
-          'dark-base': '#0E0F19',
-          'dark-card': '#161724',
-          'dark-card-hover': '#1F2033',
-          'light-base': '#F8F9FE',
+          'dark-base': '#0B0D11',
+          'dark-card': '#13161D',
+          'dark-card-hover': '#1B1F29',
+          'light-base': '#F5F6F8',
           'light-card': '#FFFFFF',
-          'light-card-hover': '#F1F3F9'
+          'light-card-hover': '#EEF0F4'
         }
       },
       fontFamily: {
@@ -31,9 +31,9 @@ export default {
         mono: ['JetBrains Mono', 'monospace']
       },
       boxShadow: {
-        'neon-purple': '0 0 20px -3px rgba(99, 102, 241, 0.45)',
-        'neon-green': '0 0 20px -3px rgba(0, 208, 132, 0.45)',
-        'neon-gold': '0 0 20px -3px rgba(245, 158, 11, 0.45)'
+        'neon-purple': '0 1px 2px 0 rgba(0, 0, 0, 0.08)',
+        'neon-green': '0 1px 2px 0 rgba(0, 0, 0, 0.08)',
+        'neon-gold': '0 1px 2px 0 rgba(0, 0, 0, 0.08)'
       }
     },
   },

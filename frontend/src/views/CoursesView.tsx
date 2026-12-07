@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { UserProfile, SkillTrack } from '../types';
 import { SKILL_TRACKS } from '../data/skillTracks';
 import { getUserTrackProgress } from '../hooks/useAuth';
+import { api } from '../services/api';
 
 interface CoursesViewProps {
   user: UserProfile;
@@ -9,27 +10,43 @@ interface CoursesViewProps {
   onSpeak: (text: string) => void;
 }
 
-export const CoursesView: React.FC<CoursesViewProps> = ({ user, onSelectTrack, onSpeak }) => {
+export const CoursesView: React.FC<CoursesViewProps> = ({ user, onSelectTrack }) => {
+  const [tracks, setTracks] = useState<SkillTrack[]>(SKILL_TRACKS);
+
+  useEffect(() => {
+    api.getTracks().then(res => {
+      if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+        // Filter/prioritize tracks matching user's trade or universal ('all')
+        const roleFiltered = res.data.filter(
+          tr => !tr.tradeId || tr.tradeId === 'all' || tr.tradeId === user.tradeId || user.role === 'admin'
+        );
+        setTracks(roleFiltered.length > 0 ? roleFiltered : res.data);
+      }
+    }).catch(() => {});
+  }, [user.tradeId, user.role]);
+
   return (
     <div className="space-y-4 pb-24">
       <div className="flex items-center justify-between px-1">
         <div>
           <h2 className="font-headline font-bold text-xl text-slate-900 dark:text-white">Skill Tracks Catalog</h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">Complete curriculum for NSQF Level 3 & 4 certification</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Curriculum for {user.trade} • NSQF Level 3 & 4 certification
+          </p>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-brand-verified/20 text-brand-verified text-xs font-bold">
-          {SKILL_TRACKS.length} Tracks Available
+        <span className="px-2.5 py-1 rounded-full bg-brand-verified/20 text-brand-verified text-xs font-bold tabular-nums">
+          {tracks.length} Tracks Available
         </span>
       </div>
 
-      <div className="space-y-3">
-        {SKILL_TRACKS.map(track => {
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {tracks.map(track => {
           const trackProg = getUserTrackProgress(user, track.id);
           return (
             <div
               key={track.id}
               onClick={() => onSelectTrack(track)}
-              className="group cursor-pointer p-4 rounded-2xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 hover:border-brand-primary/50 shadow-md transition-all active:scale-[0.99] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+              className="group cursor-pointer p-4 rounded-xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08] hover:border-slate-300 dark:hover:border-white/20 transition-colors flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3.5">
                 <div
@@ -55,7 +72,7 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ user, onSelectTrack, o
                   <span className="text-xs font-bold text-slate-900 dark:text-white block">{trackProg}% Done</span>
                   <span className="text-[11px] text-amber-500 font-medium">+{track.xp} XP</span>
                 </div>
-                <button className="px-3.5 py-2 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-neon-purple group-hover:brightness-110 flex items-center gap-1">
+                <button className="px-3.5 py-2 rounded-lg bg-brand-primary hover:bg-brand-primary-dark text-white text-xs font-medium transition-colors flex items-center gap-1">
                   <span>Open SOP</span>
                   <span className="mat-icon text-sm">arrow_forward</span>
                 </button>

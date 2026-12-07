@@ -1,12 +1,14 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { usersRouter } from './modules/users/users.routes.js';
 import { learningRouter } from './modules/learning/learning.routes.js';
 import { jobsRouter } from './modules/jobs/jobs.routes.js';
 import { passportRouter } from './modules/passport/passport.routes.js';
 import { supervisorRouter } from './modules/supervisor/supervisor.routes.js';
+import { adminRouter } from './modules/admin/admin.routes.js';
 
 dotenv.config();
 
@@ -19,7 +21,8 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'Authorization']
 }));
-app.use(express.json({ limit: '5mb' }));
+app.use(express.json({ limit: '50mb' }));
+app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 
 // Health check
 app.get('/api/health', (_req, res) => {
@@ -38,6 +41,7 @@ app.use('/api/v1', learningRouter);
 app.use('/api/v1', jobsRouter);
 app.use('/api/v1/passport', passportRouter);
 app.use('/api/v1/supervisor', supervisorRouter);
+app.use('/api/v1/admin', adminRouter);
 
 // Start server
 app.listen(PORT, () => {

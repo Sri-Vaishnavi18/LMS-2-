@@ -4,10 +4,12 @@ interface BottomNavProps {
   activeTab: string;
   setActiveTab: (tab: string) => void;
   t: Record<string, string>;
+  isAdmin?: boolean;
 }
 
-export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, setActiveTab, t }) => {
+export const BottomNav: React.FC<BottomNavProps> = ({ activeTab, setActiveTab, t, isAdmin }) => {
   const navItems = [
+    ...(isAdmin ? [{ id: 'admin', icon: 'admin_panel_settings', label: 'Admin' }] : []),
     { id: 'home', icon: 'home', label: t.navHome || 'Home' },
     { id: 'shorts', icon: 'play_circle', label: t.navShorts || 'Shorts' },
     { id: 'courses', icon: 'school', label: t.navCourses || 'Courses' },

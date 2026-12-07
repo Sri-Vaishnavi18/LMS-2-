@@ -20,6 +20,7 @@ import { CoursesView } from './views/CoursesView';
 import { WalletView } from './views/WalletView';
 import { JobsView } from './views/JobsView';
 import { SupervisorView } from './views/SupervisorView';
+import { AdminView } from './views/AdminView';
 import { LoginPage } from './views/LoginPage';
 
 export function App() {
@@ -61,7 +62,12 @@ export function App() {
         theme={theme}
         toggleTheme={toggleTheme}
         t={t}
-        onLoginSuccess={(authedUser) => login(authedUser)}
+        onLoginSuccess={(authedUser) => {
+          login(authedUser);
+          if (authedUser.role === 'admin') {
+            setActiveTab('admin');
+          }
+        }}
         showToast={showToast}
       />
     );
@@ -89,17 +95,18 @@ export function App() {
         onSpeak={speak}
       />
 
-      <div className="flex-1 flex w-full max-w-7xl mx-auto">
+      <div className="flex-1 flex w-full">
         {/* Desktop Sidebar Navigation */}
         <DesktopSidebar
           activeTab={activeTab}
           setActiveTab={setActiveTab}
           t={t}
+          isAdmin={user.role === 'admin'}
           onOpenToolkit={() => setToolkitOpen(true)}
         />
 
         {/* Main Content Area */}
-        <main className="flex-1 p-4 sm:p-6 max-w-5xl mx-auto w-full">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 w-full max-w-[1680px]">
           {activeTab === 'home' && (
             <HomeView
               user={user}
@@ -147,11 +154,15 @@ export function App() {
           {activeTab === 'supervisor' && (
             <SupervisorView showToast={showToast} />
           )}
+
+          {activeTab === 'admin' && (
+            <AdminView showToast={showToast} />
+          )}
         </main>
       </div>
 
       {/* Mobile Bottom Dock Navigation */}
-      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} t={t} />
+      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} t={t} isAdmin={user.role === 'admin'} />
 
       {/* Modals */}
       <CoursePlayerModal

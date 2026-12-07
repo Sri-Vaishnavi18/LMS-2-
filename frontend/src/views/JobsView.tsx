@@ -107,27 +107,27 @@ export const JobsView: React.FC<JobsViewProps> = ({ user, showToast }) => {
       <div className="flex gap-2 px-1">
         <button
           onClick={() => setFilterMode('matched')}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
             filterMode === 'matched'
-              ? 'bg-brand-primary text-white shadow-neon-purple'
-              : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+              ? 'bg-brand-primary text-white'
+              : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300'
           }`}
         >
           Matched for {user?.trade || 'My Trade'}
         </button>
         <button
           onClick={() => setFilterMode('all')}
-          className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all ${
+          className={`px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
             filterMode === 'all'
-              ? 'bg-brand-primary text-white shadow-neon-purple'
-              : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+              ? 'bg-brand-primary text-white'
+              : 'bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-300'
           }`}
         >
           All Verified Jobs ({jobs.length})
         </button>
       </div>
 
-      <div className="space-y-3">
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
         {finalJobs.map(job => {
           const status = appliedJobs[job.id];
           return (
@@ -164,7 +164,7 @@ export const JobsView: React.FC<JobsViewProps> = ({ user, showToast }) => {
                 className={`w-full sm:w-auto px-4 py-2.5 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition-all ${
                   status
                     ? 'bg-brand-verified/20 text-brand-verified border border-brand-verified/40 cursor-default'
-                    : 'bg-brand-primary hover:bg-brand-primary-light text-white shadow-neon-purple active:scale-95'
+                    : 'bg-brand-primary hover:bg-brand-primary-light text-white active:scale-95'
                 }`}
               >
                 <span>{status ? `${status} ✓` : '1-Tap Apply'}</span>

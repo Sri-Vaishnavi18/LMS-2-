@@ -39,6 +39,7 @@ export interface SkillTrack {
   id: string;
   title: string;
   titleHi: string;
+  tradeId?: string;
   tag: string;
   modules: number;
   progress: number;
@@ -49,6 +50,7 @@ export interface SkillTrack {
   bg: string;
   badge: string;
   activeLesson: string;
+  videoUrl?: string;
   sops: SopStep[];
   visualQuiz: VisualQuiz;
   checklist: ChecklistItem[];
@@ -67,6 +69,7 @@ export interface ShortVideo {
   trainer: string;
   org: string;
   category: string;
+  tradeId?: string;
   categoryColor: string;
   views: string;
   likes: number;
@@ -74,6 +77,7 @@ export interface ShortVideo {
   audioLang: string;
   availableAudio: string[];
   xpReward: number;
+  videoUrl?: string;
   videoBgGradient: string;
   simulatedAnimation: string;
   quiz: ShortQuiz;

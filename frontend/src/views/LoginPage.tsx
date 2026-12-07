@@ -3,6 +3,7 @@ import { UserProfile } from '../types';
 import { TRADES, TRADE_COURSE_MAP } from '../data/trades';
 import { findUserByPhone, saveUserToDB } from '../hooks/useAuth';
 import { api } from '../services/api';
+import { LANGUAGES } from '../i18n/translations';
 
 interface LoginPageProps {
   lang: string;
@@ -23,7 +24,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onLoginSuccess,
   showToast
 }) => {
-  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
+  const [authMode, setAuthMode] = useState<'login' | 'register' | 'admin'>('login');
+
+  // Admin Login State
+  const [adminUsername, setAdminUsername] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [adminError, setAdminError] = useState<string | null>(null);
   
   // Existing Login State
   const [loginPhone, setLoginPhone] = useState('');
@@ -230,15 +236,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       {/* Top Header on Login */}
       <div className="w-full max-w-4xl mx-auto flex items-center justify-between pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-primary via-indigo-500 to-brand-verified flex items-center justify-center shadow-neon-purple">
+          <div className="w-9 h-9 rounded-lg bg-brand-primary flex items-center justify-center">
             <span className="mat-icon text-white text-xl">bolt</span>
           </div>
           <div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-headline text-xl font-black tracking-tight text-slate-900 dark:text-white">LMS</span>
-              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md bg-brand-primary text-white">PRO</span>
+            <div className="flex items-center gap-2">
+              <span className="font-headline text-lg font-bold tracking-tight text-slate-900 dark:text-white">Kaushal Pro</span>
+              <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-white/[0.06] text-slate-600 dark:text-slate-400">LMS</span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
               {t.tagline}
             </p>
           </div>
@@ -255,46 +261,164 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <select
               value={lang}
               onChange={(e) => setLang(e.target.value)}
-              className="appearance-none bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 text-slate-800 dark:text-white rounded-xl px-2.5 py-1.5 pr-7 text-xs font-bold cursor-pointer"
+              className="appearance-none bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08] text-slate-800 dark:text-white rounded-lg px-2.5 py-1.5 pr-7 text-xs font-semibold cursor-pointer"
             >
-              <option value="en">🌐 English</option>
-              <option value="hi">🇮🇳 हिन्दी</option>
+              {LANGUAGES.map(l => (
+                <option key={l.code} value={l.code} className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">
+                  {l.flag} {l.native} ({l.name})
+                </option>
+              ))}
             </select>
+            <span className="mat-icon text-xs text-slate-400 absolute right-2 top-2 pointer-events-none">expand_more</span>
           </div>
         </div>
       </div>
 
       {/* Main Form Card */}
-      <div className="w-full max-w-xl mx-auto my-auto rounded-3xl bg-white dark:bg-[#161724] border border-slate-200 dark:border-white/15 p-5 sm:p-7 shadow-2xl transition-all">
+      <div className="w-full max-w-xl mx-auto my-auto rounded-2xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08] p-5 sm:p-7 shadow-lg transition-colors">
         
-        {/* Dual Mode Switcher Tabs */}
-        <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 mb-4">
+        {/* 3-Mode Switcher Tabs */}
+        <div className="grid grid-cols-3 p-1 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] mb-4 gap-1">
           <button
             type="button"
             onClick={() => { setAuthMode('login'); setLoginError(null); }}
-            className={`py-2.5 px-3 rounded-xl font-headline font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 rounded-lg font-headline font-semibold text-xs transition-all flex items-center justify-center gap-1 ${
               authMode === 'login'
                 ? 'bg-white dark:bg-[#1E1F29] text-brand-primary dark:text-white shadow-sm border border-slate-200/80 dark:border-white/10'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <span className="mat-icon text-base">login</span>
-            <span>{t.authExistingTab}</span>
+            <span className="mat-icon text-sm">login</span>
+            <span className="truncate">Worker Sign In</span>
           </button>
           
           <button
             type="button"
             onClick={() => { setAuthMode('register'); setRegError(null); }}
-            className={`py-2.5 px-3 rounded-xl font-headline font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-1.5 ${
+            className={`py-2 px-2 rounded-lg font-headline font-semibold text-xs transition-all flex items-center justify-center gap-1 ${
               authMode === 'register'
-                ? 'bg-gradient-to-r from-brand-primary to-indigo-600 text-white shadow-neon-purple'
+                ? 'bg-brand-primary text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
-            <span className="mat-icon text-base">person_add</span>
-            <span>{t.authNewTab}</span>
+            <span className="mat-icon text-sm">person_add</span>
+            <span className="truncate">New Worker</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => { setAuthMode('admin'); setAdminError(null); }}
+            className={`py-2 px-2 rounded-lg font-headline font-semibold text-xs transition-all flex items-center justify-center gap-1 ${
+              authMode === 'admin'
+                ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <span className="mat-icon text-sm">admin_panel_settings</span>
+            <span className="truncate">Admin Login</span>
           </button>
         </div>
+
+        {/* TAB 3: ADMIN LOGIN */}
+        {authMode === 'admin' && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setAdminError(null);
+              if (!adminUsername.trim() || !adminPassword) {
+                setAdminError('Please enter admin username and password.');
+                return;
+              }
+              setIsSubmitting(true);
+              const res = await api.adminLogin(adminUsername.trim(), adminPassword);
+              setIsSubmitting(false);
+
+              if (res.user) {
+                showToast('Signed in as Platform Admin.');
+                onLoginSuccess(res.user);
+                return;
+              }
+
+              if (res.isOffline && (adminUsername.trim().toLowerCase() === 'admin' || adminUsername.trim() === '9999999999') && adminPassword === 'admin123') {
+                onLoginSuccess({
+                  name: 'Platform Admin',
+                  initials: 'PA',
+                  phone: '9999999999',
+                  trade: 'Administrator',
+                  tradeId: 'all',
+                  idNumber: '#LMS-ADM-00001',
+                  city: 'New Delhi',
+                  level: 'System Admin',
+                  role: 'admin',
+                  xp: 0,
+                  xpMax: 1000,
+                  streak: 1,
+                  safetyScore: 100,
+                  hours: 0,
+                  trackProgress: {},
+                  badges: []
+                });
+                showToast('Signed in as Admin (Offline preview mode).');
+                return;
+              }
+
+              setAdminError(res.error || 'Invalid admin credentials.');
+            }}
+            className="space-y-4"
+          >
+            <div className="pb-2 border-b border-slate-100 dark:border-white/[0.08]">
+              <h3 className="font-headline font-semibold text-lg text-slate-900 dark:text-white">Admin Portal Login</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Manage role-based courses, SOPs, and upload pre-recorded training videos.
+              </p>
+            </div>
+
+            {adminError && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+                <span className="mat-icon text-lg shrink-0">error</span>
+                <span>{adminError}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-1.5">
+                Admin Username or Phone
+              </label>
+              <input
+                type="text"
+                value={adminUsername}
+                onChange={e => setAdminUsername(e.target.value)}
+                placeholder="admin or 9999999999"
+                className="w-full bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-primary"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-1.5">
+                Admin Password
+              </label>
+              <input
+                type="password"
+                value={adminPassword}
+                onChange={e => setAdminPassword(e.target.value)}
+                placeholder="Enter admin password"
+                className="w-full bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-primary"
+              />
+            </div>
+
+            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-[11px] text-slate-500 dark:text-slate-400">
+              Demo Admin Credentials: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">admin</span> / <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">admin123</span>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-3 rounded-lg bg-brand-primary hover:bg-brand-primary-dark text-white font-headline font-semibold text-sm transition-colors disabled:opacity-50"
+            >
+              {isSubmitting ? 'Signing in...' : 'Sign In to Admin Portal'}
+            </button>
+          </form>
+        )}
 
         {/* TAB 1: EXISTING LOGIN */}
         {authMode === 'login' && (
@@ -351,7 +475,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-primary to-brand-verified text-white font-headline font-bold text-sm shadow-neon-purple hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full py-3.5 rounded-2xl bg-brand-primary hover:bg-brand-primary-dark text-white font-headline font-bold text-sm hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
             >
               <span>{isSubmitting ? 'Signing In...' : t.verifyOtp}</span>
               <span className="mat-icon text-lg">arrow_forward</span>
@@ -505,7 +629,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-brand-primary to-brand-verified text-white font-headline font-bold text-sm shadow-neon-purple hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-2xl bg-brand-primary hover:bg-brand-primary-dark text-white font-headline font-bold text-sm hover:brightness-110 active:scale-95 transition-all flex items-center justify-center gap-2"
             >
               <span>{t.createAccountBtn}</span>
             </button>

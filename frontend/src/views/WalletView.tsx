@@ -252,7 +252,7 @@ export const WalletView: React.FC<WalletViewProps> = ({ user, setUser, showToast
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button
           onClick={() => setQrModal(true)}
-          className="py-3 px-4 rounded-2xl bg-brand-primary text-white font-bold text-xs shadow-neon-purple flex items-center justify-center gap-2"
+          className="py-3 px-4 rounded-2xl bg-brand-primary text-white font-bold text-xs flex items-center justify-center gap-2"
         >
           <span className="mat-icon text-base">qr_code</span>
           <span>Show Full QR Code</span>
@@ -326,7 +326,7 @@ export const WalletView: React.FC<WalletViewProps> = ({ user, setUser, showToast
             <button
               type="submit"
               disabled={kycSaving}
-              className="w-full py-2.5 rounded-xl bg-brand-primary text-white font-bold text-xs shadow-neon-purple"
+              className="w-full py-2.5 rounded-xl bg-brand-primary text-white font-bold text-xs"
             >
               {kycSaving ? 'Verifying...' : 'Verify & Link KYC'}
             </button>

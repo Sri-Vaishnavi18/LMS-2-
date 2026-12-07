@@ -51,9 +51,10 @@ model UserBadge {
 }
 
 model SkillTrack {
-  id           String @id
+  id           String  @id
   title        String
   titleHi      String
+  tradeId      String  @default("all")
   tag          String
   modules      Int
   duration     String
@@ -63,27 +64,30 @@ model SkillTrack {
   bg           String
   badge        String
   activeLesson String
-  sops         String // JSON array of SopStep
-  visualQuiz   String // JSON object of VisualQuiz
-  checklist    String // JSON array of ChecklistItem
+  videoUrl     String?
+  sops         String  // JSON array of SopStep
+  visualQuiz   String  // JSON object of VisualQuiz
+  checklist    String  // JSON array of ChecklistItem
 }
 
 model ShortVideo {
-  id                 Int    @id
+  id                 Int     @id
   title              String
   trainer            String
   org                String
   category           String
+  tradeId            String  @default("all")
   categoryColor      String
   views              String
   likes              Int
   shares             Int
   audioLang          String
-  availableAudio     String // JSON array
+  availableAudio     String  // JSON array
   xpReward           Int
+  videoUrl           String?
   videoBgGradient    String
   simulatedAnimation String
-  quiz               String // JSON object of quiz
+  quiz               String  // JSON object of quiz
 }
 
 model JobOpportunity {

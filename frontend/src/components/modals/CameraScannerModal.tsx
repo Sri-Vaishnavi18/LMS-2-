@@ -293,7 +293,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
             <button
               onClick={() => handleVerify(manualCode)}
               disabled={verifying}
-              className="px-4 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-primary-light text-white font-bold text-xs shadow-neon-purple shrink-0 active:scale-95 transition-all"
+              className="px-4 py-2.5 rounded-xl bg-brand-primary hover:bg-brand-primary-light text-white font-bold text-xs shrink-0 active:scale-95 transition-all"
             >
               {verifying ? 'Checking...' : 'Verify'}
             </button>

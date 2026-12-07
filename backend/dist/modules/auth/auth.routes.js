@@ -21,6 +21,64 @@ function verifyPassword(password, storedHash) {
     return crypto.timingSafeEqual(keyBuf, derivedBuf);
 }
 /**
+ * POST /api/v1/auth/admin-login
+ * Body: { username: string, password: string }
+ * Default demo admin: username "admin" or "9999999999", password "admin123"
+ */
+router.post('/admin-login', async (req, res) => {
+    const { username, password } = req.body;
+    const cleanUser = (username || '').trim().toLowerCase();
+    if (!cleanUser || !password) {
+        res.status(400).json({ error: 'Admin username/phone and password are required' });
+        return;
+    }
+    // Ensure default admin account exists
+    const adminPhone = '9999999999';
+    let adminUser = await prisma.user.findUnique({
+        where: { phoneNumber: adminPhone },
+        include: { badges: true }
+    });
+    if (!adminUser) {
+        adminUser = await prisma.user.create({
+            data: {
+                phoneNumber: adminPhone,
+                passwordHash: hashPassword('admin123'),
+                name: 'Platform Admin',
+                initials: 'PA',
+                trade: 'Administrator',
+                tradeId: 'all',
+                idNumber: '#LMS-ADM-00001',
+                city: 'New Delhi',
+                level: 'System Admin',
+                role: 'admin',
+                xp: 0,
+                xpMax: 1000,
+                streak: 1,
+                safetyScore: 100,
+                hours: 0
+            },
+            include: { badges: true }
+        });
+    }
+    const isIdentifierMatch = cleanUser === 'admin' || cleanUser === adminPhone;
+    const isPasswordMatch = adminUser.passwordHash && verifyPassword(password, adminUser.passwordHash);
+    if (!isIdentifierMatch || !isPasswordMatch) {
+        res.status(401).json({ error: 'Invalid admin credentials. (Demo: admin / admin123)' });
+        return;
+    }
+    const token = jwt.sign({ userId: adminUser.id, phone: adminUser.phoneNumber, role: 'admin' }, JWT_SECRET, { expiresIn: '30d' });
+    const { passwordHash: _ph, ...safeUser } = adminUser;
+    res.json({
+        success: true,
+        token,
+        user: {
+            ...safeUser,
+            trackProgress: JSON.parse(adminUser.trackProgress || '{}'),
+            activeCourse: adminUser.activeCourse ? JSON.parse(adminUser.activeCourse) : null
+        }
+    });
+});
+/**
  * POST /api/v1/auth/login
  * Body: { phone: string, password: string }
  */

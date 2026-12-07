@@ -276,5 +276,55 @@ export const api = {
         body: JSON.stringify({ status })
       }
     );
+  },
+
+  // Admin Portal
+  async adminLogin(username: string, password: string) {
+    const res = await request<{ success: boolean; token: string; user: any }>('/auth/admin-login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password })
+    });
+    if (res.data?.token && res.data?.user) {
+      setAuthToken(res.data.token);
+      return { user: normalizeUserProfile(res.data.user), error: null };
+    }
+    return { user: null, error: res.error, isOffline: res.isOffline };
+  },
+
+  async getAdminStats() {
+    return request<{ users: number; tracks: number; shorts: number; jobs: number; pendingProofs: number }>('/admin/stats');
+  },
+
+  async uploadVideo(filename: string, base64Data: string) {
+    return request<{ success: boolean; url: string; filename: string; sizeBytes: number }>('/admin/upload-video', {
+      method: 'POST',
+      body: JSON.stringify({ filename, base64Data })
+    });
+  },
+
+  async createAdminTrack(payload: Partial<SkillTrack>) {
+    return request<{ success: boolean; track: SkillTrack }>('/admin/tracks', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  },
+
+  async deleteAdminTrack(id: string) {
+    return request<{ success: boolean }>(`/admin/tracks/${id}`, {
+      method: 'DELETE'
+    });
+  },
+
+  async createAdminShort(payload: Partial<ShortVideo>) {
+    return request<{ success: boolean; short: ShortVideo }>('/admin/shorts', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  },
+
+  async deleteAdminShort(id: number) {
+    return request<{ success: boolean }>(`/admin/shorts/${id}`, {
+      method: 'DELETE'
+    });
   }
 };

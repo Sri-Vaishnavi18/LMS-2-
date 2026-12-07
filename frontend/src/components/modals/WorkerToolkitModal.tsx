@@ -84,7 +84,7 @@ export const WorkerToolkitModal: React.FC<WorkerToolkitModalProps> = ({ isOpen, 
             onClick={() => { triggerHaptic('light'); setTab('wage'); }}
             className={`py-2 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all ${
               tab === 'wage'
-                ? 'bg-brand-primary text-white shadow-neon-purple'
+                ? 'bg-brand-primary text-white'
                 : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >

@@ -116,7 +116,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
           <button
             onClick={() => setPlayerTab('sop')}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
-              playerTab === 'sop' ? 'bg-brand-primary text-white shadow-neon-purple' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              playerTab === 'sop' ? 'bg-brand-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <span className="mat-icon text-sm">description</span>
@@ -126,7 +126,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
           <button
             onClick={() => setPlayerTab('quiz')}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
-              playerTab === 'quiz' ? 'bg-brand-primary text-white shadow-neon-purple' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              playerTab === 'quiz' ? 'bg-brand-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <span className="mat-icon text-sm">photo_library</span>
@@ -136,7 +136,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
           <button
             onClick={() => setPlayerTab('checklist')}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
-              playerTab === 'checklist' ? 'bg-brand-primary text-white shadow-neon-purple' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              playerTab === 'checklist' ? 'bg-brand-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <span className="mat-icon text-sm">fact_check</span>
@@ -146,7 +146,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
           <button
             onClick={() => setPlayerTab('video')}
             className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center justify-center gap-1.5 ${
-              playerTab === 'video' ? 'bg-brand-primary text-white shadow-neon-purple' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              playerTab === 'video' ? 'bg-brand-primary text-white' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             <span className="mat-icon text-sm">smart_display</span>
@@ -203,7 +203,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
               {track.visualQuiz.options.map(opt => {
                 let borderClass = "border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-surface-dark-card text-slate-900 dark:text-white hover:border-brand-primary/40";
                 if (quizDone) {
-                  if (opt.correct) borderClass = "border-brand-verified bg-brand-verified/20 shadow-neon-green text-brand-verified font-bold";
+                  if (opt.correct) borderClass = "border-brand-verified bg-brand-verified/20 text-brand-verified font-bold";
                   else if (selectedVisualOpt === opt.id) borderClass = "border-rose-500 bg-rose-500/10 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300";
                 }
 
@@ -328,7 +328,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
                               window.speechSynthesis.cancel();
                             }
                           }}
-                          className="px-4 py-1.5 rounded-xl bg-brand-primary hover:bg-brand-primary-light text-white text-xs font-bold flex items-center gap-1 shadow-neon-purple"
+                          className="px-4 py-1.5 rounded-xl bg-brand-primary hover:bg-brand-primary-light text-white text-xs font-bold flex items-center gap-1"
                         >
                           <span className="mat-icon text-base">{simPlaying ? 'pause' : 'volume_up'}</span>
                           <span>{simPlaying ? 'Stop Audio' : 'Play Lesson Audio'}</span>
@@ -457,7 +457,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
         <div className="pt-2 flex gap-2">
           <button
             onClick={onClose}
-            className="w-full py-3 rounded-2xl bg-brand-primary text-white font-headline font-bold text-sm shadow-neon-purple hover:brightness-110 active:scale-95 transition-all"
+            className="w-full py-3 rounded-2xl bg-brand-primary text-white font-headline font-bold text-sm hover:brightness-110 active:scale-95 transition-all"
           >
             Close & Return to Dashboard
           </button>

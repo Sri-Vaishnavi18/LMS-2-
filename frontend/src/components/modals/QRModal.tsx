@@ -85,7 +85,7 @@ export const QRModal: React.FC<QRModalProps> = ({ user, isOpen, onClose, showToa
           <div className="flex gap-2">
             <button
               onClick={handleCopy}
-              className="flex-1 py-2.5 rounded-xl bg-brand-primary text-white text-xs font-bold shadow-neon-purple"
+              className="flex-1 py-2.5 rounded-xl bg-brand-primary text-white text-xs font-bold"
             >
               Copy Link
             </button>

@@ -90,7 +90,7 @@ export const SupervisorView: React.FC<SupervisorViewProps> = ({ showToast }) => 
           onClick={() => setTab('proofs')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             tab === 'proofs'
-              ? 'bg-brand-primary text-white shadow-neon-purple'
+              ? 'bg-brand-primary text-white'
               : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
           }`}
         >
@@ -100,7 +100,7 @@ export const SupervisorView: React.FC<SupervisorViewProps> = ({ showToast }) => 
           onClick={() => setTab('roster')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             tab === 'roster'
-              ? 'bg-brand-primary text-white shadow-neon-purple'
+              ? 'bg-brand-primary text-white'
               : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
           }`}
         >
