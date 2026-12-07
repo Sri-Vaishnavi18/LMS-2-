@@ -9,6 +9,7 @@ import { jobsRouter } from './modules/jobs/jobs.routes.js';
 import { passportRouter } from './modules/passport/passport.routes.js';
 import { supervisorRouter } from './modules/supervisor/supervisor.routes.js';
 import { adminRouter } from './modules/admin/admin.routes.js';
+import { eventsRouter } from './modules/events/events.routes.js';
 
 dotenv.config();
 
@@ -42,6 +43,7 @@ app.use('/api/v1', jobsRouter);
 app.use('/api/v1/passport', passportRouter);
 app.use('/api/v1/supervisor', supervisorRouter);
 app.use('/api/v1/admin', adminRouter);
+app.use('/api/v1/events', eventsRouter);
 
 // Start server
 app.listen(PORT, () => {

@@ -79,6 +79,7 @@ export const TopDeviceBar: React.FC<TopDeviceBarProps> = ({
             <button
               type="button"
               onClick={onOpenToolkit}
+              aria-label="Open Wage Calculator and Site Safety SOS"
               className="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08] text-amber-600 dark:text-amber-400 hover:bg-slate-200 dark:hover:bg-surface-dark-card-hover transition-colors"
               title="Wage Calculator & Site SOS"
             >
@@ -89,7 +90,8 @@ export const TopDeviceBar: React.FC<TopDeviceBarProps> = ({
           {/* TTS Listen Header */}
           <button
             type="button"
-            onClick={() => onSpeak(`Welcome to Kaushal Pro. You are logged in as ${user.name}, certified ${user.trade}. XP score is ${user.xp}.`)}
+            onClick={() => onSpeak(`Welcome to LMS. You are logged in as ${user.name}, certified ${user.trade}. XP score is ${user.xp}.`)}
+            aria-label="Read profile summary aloud"
             className="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:text-brand-verified transition-colors"
             title="Read summary aloud"
           >
@@ -100,6 +102,7 @@ export const TopDeviceBar: React.FC<TopDeviceBarProps> = ({
           <button
             type="button"
             onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
             className="w-9 h-9 rounded-lg flex items-center justify-center bg-slate-100 dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-colors"
             title="Toggle Dark / Light Mode"
           >
@@ -111,6 +114,7 @@ export const TopDeviceBar: React.FC<TopDeviceBarProps> = ({
             <select
               value={lang}
               onChange={(e) => setLang(e.target.value)}
+              aria-label="Select application language"
               className="appearance-none bg-slate-100 dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08] text-slate-800 dark:text-white rounded-lg px-2.5 py-1.5 pr-7 text-xs font-medium cursor-pointer focus:outline-none focus:border-brand-primary"
             >
               {LANGUAGES.map(l => (

@@ -11,7 +11,7 @@ interface LoginPageProps {
   theme: 'dark' | 'light';
   toggleTheme: () => void;
   t: Record<string, string>;
-  onLoginSuccess: (user: UserProfile) => void;
+  onLoginSuccess: (user: UserProfile, isNewUser?: boolean) => void;
   showToast: (msg: string) => void;
 }
 
@@ -162,7 +162,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         saveUserToDB({ ...res.user, password: regPassword });
         setRegError(null);
         showToast(`🎉 Welcome to LMS, ${trimmedName}! Saved to SQLite database with +100 XP.`);
-        onLoginSuccess(res.user);
+        onLoginSuccess(res.user, true);
         return;
       }
 
@@ -227,7 +227,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     saveUserToDB(newUserObj);
     setRegError(null);
     showToast(`🎉 Welcome to LMS, ${trimmedName}! Your profile is ready with +100 XP.`);
-    onLoginSuccess(newUserObj);
+    onLoginSuccess(newUserObj, true);
   };
 
   return (

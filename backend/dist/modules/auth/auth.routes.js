@@ -4,6 +4,23 @@ import jwt from 'jsonwebtoken';
 import { prisma } from '../../prisma/client.js';
 const router = Router();
 const JWT_SECRET = process.env.JWT_SECRET || 'lms_super_secret_jwt_key_2026';
+// Sliding-window IP rate limiter for auth endpoints (max 25 requests / 5 mins)
+const AUTH_RATE_MAP = new Map();
+function authRateLimit(req, res, next) {
+    const ip = req.ip || req.socket.remoteAddress || 'unknown';
+    const now = Date.now();
+    const windowMs = 5 * 60 * 1000;
+    const maxAttempts = 25;
+    const timestamps = (AUTH_RATE_MAP.get(ip) || []).filter(t => now - t < windowMs);
+    if (timestamps.length >= maxAttempts) {
+        res.status(429).json({ error: 'Too many authentication attempts. Please wait a few minutes.' });
+        return;
+    }
+    timestamps.push(now);
+    AUTH_RATE_MAP.set(ip, timestamps);
+    next();
+}
+router.use(authRateLimit);
 function hashPassword(password) {
     const salt = crypto.randomBytes(16).toString('hex');
     const derived = crypto.scryptSync(password, salt, 64).toString('hex');

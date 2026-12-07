@@ -4,6 +4,7 @@ import { SkillTrack } from '../../types';
 import { triggerHaptic } from '../../services/native';
 import { api } from '../../services/api';
 import { enqueueSyncAction } from '../../services/syncQueue';
+import { cacheGet, cacheSet } from '../../services/offlineCache';
 
 interface CoursePlayerModalProps {
   track: SkillTrack | null;
@@ -34,7 +35,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
   const [simStepIdx, setSimStepIdx] = useState(0);
   const [simCompleted, setSimCompleted] = useState(false);
 
-  // Reset modal state whenever a different track is opened
+  // Reset modal state & restore cached checklist whenever a different track is opened
   useEffect(() => {
     if (track) {
       setPlayerTab('sop');
@@ -48,8 +49,24 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
       setSimPlaying(false);
       setSimStepIdx(0);
       setSimCompleted(false);
+
+      cacheGet<typeof track.checklist>(`checklist_${track.id}`).then(cached => {
+        if (cached && Array.isArray(cached) && cached.length > 0) {
+          setChecklist(cached);
+        }
+      });
     }
   }, [track?.id]);
+
+  // Escape key closes modal for keyboard accessibility
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen || !track) return null;
 
@@ -57,10 +74,15 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
     triggerHaptic('light');
     setChecklist(prev => {
       const next = prev.map(item => item.id === id ? { ...item, checked: !item.checked } : item);
+      cacheSet(`checklist_${track.id}`, next);
       const checkedCount = next.filter(i => i.checked).length;
       const pct = Math.round((checkedCount / next.length) * 100);
       if (pct > 0) {
         onUpdateTrackProgress(track.id, pct);
+      }
+      if (pct === 100) {
+        api.completeStepServer(track.id, 'checklist', 100).catch(() => {});
+        api.trackEvent('sop_checklist_completed', { trackId: track.id });
       }
       return next;
     });
@@ -74,6 +96,7 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
       triggerHaptic('success');
       onAwardXP(50);
       onUpdateTrackProgress(track.id, 50);
+      api.completeStepServer(track.id, 'quiz', 50).catch(() => {});
       showToast('🎯 Superb! Correct tool selected! +50 XP added to passport.');
       try {
         confetti({ particleCount: 60, spread: 55, origin: { y: 0.6 } });
@@ -85,7 +108,12 @@ export const CoursePlayerModal: React.FC<CoursePlayerModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/85 backdrop-blur-md animate-fadeIn">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${track.title} Course Player`}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/85 backdrop-blur-md animate-fadeIn"
+    >
       <div className="relative w-full max-w-2xl rounded-3xl bg-white dark:bg-[#161724] border border-slate-200 dark:border-white/15 p-4 sm:p-6 text-slate-900 dark:text-white shadow-2xl max-h-[92vh] overflow-y-auto no-scrollbar space-y-4">
         
         {/* Header */}

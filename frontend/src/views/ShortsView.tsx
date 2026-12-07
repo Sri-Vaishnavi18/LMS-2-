@@ -3,6 +3,7 @@ import confetti from 'canvas-confetti';
 import { ShortVideo } from '../types';
 import { SHORTS_DATA } from '../data/shorts';
 import { api } from '../services/api';
+import { cacheGet, cacheSet } from '../services/offlineCache';
 
 interface ShortsViewProps {
   onAwardXP: (amount: number) => void;
@@ -28,8 +29,15 @@ export const ShortsView: React.FC<ShortsViewProps> = ({ onAwardXP, showToast }) 
   });
 
   useEffect(() => {
+    cacheGet<ShortVideo[]>('offline_shorts').then(cached => {
+      if (cached && cached.length > 0) {
+        setShortsList(cached);
+      }
+    });
+
     api.getShorts().then(res => {
       if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+        cacheSet('offline_shorts', res.data);
         setShortsList(res.data);
       }
     }).catch(() => {});

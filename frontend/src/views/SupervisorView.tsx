@@ -11,8 +11,15 @@ interface SupervisorViewProps {
 export const SupervisorView: React.FC<SupervisorViewProps> = ({ showToast }) => {
   const [workers, setWorkers] = useState<any[]>([]);
   const [proofs, setProofs] = useState<ProofSubmissionRecord[]>([]);
-  const [tab, setTab] = useState<'roster' | 'proofs'>('proofs');
+  const [toolboxLogs, setToolboxLogs] = useState<any[]>([]);
+  const [tab, setTab] = useState<'roster' | 'proofs' | 'toolbox'>('proofs');
   const [scannerOpen, setScannerOpen] = useState(false);
+
+  // Morning Toolbox Talk state
+  const [tbtTopic, setTbtTopic] = useState('5-Point PPE & Scaffolding Safety Check');
+  const [tbtSite, setTbtSite] = useState('Metro Site Sector 4');
+  const [selectedWorkerIds, setSelectedWorkerIds] = useState<Record<string, boolean>>({});
+  const [tbtSubmitting, setTbtSubmitting] = useState(false);
 
   const loadData = () => {
     api.getSupervisorWorkers().then(res => {
@@ -21,6 +28,10 @@ export const SupervisorView: React.FC<SupervisorViewProps> = ({ showToast }) => 
 
     api.getSupervisorProofs().then(res => {
       if (res.data) setProofs(res.data);
+    }).catch(() => {});
+
+    api.getToolboxTalks().then(res => {
+      if (res.data) setToolboxLogs(res.data);
     }).catch(() => {});
   };
 
@@ -85,12 +96,12 @@ export const SupervisorView: React.FC<SupervisorViewProps> = ({ showToast }) => 
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button
           onClick={() => setTab('proofs')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             tab === 'proofs'
-              ? 'bg-brand-primary text-white'
+              ? 'bg-brand-primary text-white shadow-neon-purple'
               : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
           }`}
         >
@@ -100,11 +111,21 @@ export const SupervisorView: React.FC<SupervisorViewProps> = ({ showToast }) => 
           onClick={() => setTab('roster')}
           className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
             tab === 'roster'
-              ? 'bg-brand-primary text-white'
+              ? 'bg-brand-primary text-white shadow-neon-purple'
               : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
           }`}
         >
           Worker Compliance Roster ({workers.length})
+        </button>
+        <button
+          onClick={() => setTab('toolbox')}
+          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all ${
+            tab === 'toolbox'
+              ? 'bg-brand-verified text-black shadow-md'
+              : 'bg-slate-100 dark:bg-white/10 text-slate-600 dark:text-slate-300'
+          }`}
+        >
+          Morning Toolbox Talk ({toolboxLogs.length})
         </button>
       </div>
 
@@ -139,7 +160,15 @@ export const SupervisorView: React.FC<SupervisorViewProps> = ({ showToast }) => 
                     {proof.notes && <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">“{proof.notes}”</p>}
                   </div>
                   {proof.imageData && (
-                    <img src={proof.imageData} alt="Site proof" className="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-white/10 shrink-0" />
+                    <img
+                      src={
+                        proof.imageData.startsWith('/uploads')
+                          ? `${(import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1').replace('/api/v1', '')}${proof.imageData}`
+                          : proof.imageData
+                      }
+                      alt="Site proof"
+                      className="w-20 h-20 rounded-xl object-cover border border-slate-200 dark:border-white/10 shrink-0"
+                    />
                   )}
                 </div>
 
@@ -191,6 +220,105 @@ export const SupervisorView: React.FC<SupervisorViewProps> = ({ showToast }) => 
               </div>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Morning Toolbox Talk Batch Attendance */}
+      {tab === 'toolbox' && (
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 space-y-3">
+            <h3 className="font-headline font-bold text-sm">Log 5-Minute Morning Toolbox Talk</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={tbtTopic}
+                onChange={(e) => setTbtTopic(e.target.value)}
+                placeholder="Safety Briefing Topic"
+                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs"
+              />
+              <input
+                type="text"
+                value={tbtSite}
+                onChange={(e) => setTbtSite(e.target.value)}
+                placeholder="Site Location"
+                className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 text-xs"
+              />
+            </div>
+
+            <div className="space-y-1.5 max-h-48 overflow-y-auto">
+              <span className="text-[11px] font-bold text-slate-500">Select Attending Crew Members:</span>
+              {workers.map(w => (
+                <label
+                  key={w.id}
+                  className="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-white/5 border border-slate-200 dark:border-white/10 cursor-pointer text-xs"
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={!!selectedWorkerIds[w.idNumber]}
+                      onChange={() =>
+                        setSelectedWorkerIds(prev => ({ ...prev, [w.idNumber]: !prev[w.idNumber] }))
+                      }
+                      className="w-4 h-4 accent-brand-verified"
+                    />
+                    <span className="font-bold">{w.name}</span>
+                    <span className="text-slate-400">({w.trade})</span>
+                  </div>
+                  <span className="font-mono text-[10px] text-slate-400">{w.idNumber}</span>
+                </label>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              disabled={tbtSubmitting}
+              onClick={async () => {
+                const chosen = Object.keys(selectedWorkerIds).filter(k => selectedWorkerIds[k]);
+                if (chosen.length === 0) {
+                  showToast('⚠️ Select at least 1 worker to log Toolbox Talk attendance');
+                  return;
+                }
+                setTbtSubmitting(true);
+                const res = await api.logToolboxTalk({
+                  topic: tbtTopic,
+                  siteLocation: tbtSite,
+                  workerIds: chosen
+                });
+                setTbtSubmitting(false);
+                if (res.data?.success) {
+                  triggerHaptic('success');
+                  setToolboxLogs(prev => [res.data!.log, ...prev]);
+                  setSelectedWorkerIds({});
+                  showToast(`✅ Toolbox Talk logged for ${chosen.length} workers!`);
+                } else {
+                  showToast('⚠️ Backend offline — unable to save Toolbox Talk');
+                }
+              }}
+              className="w-full py-2.5 rounded-xl bg-brand-verified text-black font-bold text-xs shadow-md"
+            >
+              {tbtSubmitting ? 'Logging...' : 'Log Crew Attendance ✓'}
+            </button>
+          </div>
+
+          {toolboxLogs.length > 0 && (
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Recent Crew Briefings</h4>
+              {toolboxLogs.map((log, i) => (
+                <div
+                  key={log.id || i}
+                  className="p-3 rounded-xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/10 flex items-center justify-between text-xs"
+                >
+                  <div>
+                    <span className="font-bold block">{log.topic}</span>
+                    <span className="text-[11px] text-slate-500">{log.siteLocation}</span>
+                  </div>
+                  <span className="px-2.5 py-1 rounded-full bg-brand-verified/15 text-brand-verified font-bold text-[11px]">
+                    {log.workerCount} Workers
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

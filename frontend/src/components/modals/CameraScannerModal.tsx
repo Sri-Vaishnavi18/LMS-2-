@@ -33,27 +33,39 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
       return;
     }
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
     startCamera();
     return () => {
+      window.removeEventListener('keydown', handleKeyDown);
       stopCamera();
     };
-  }, [isOpen]);
+  }, [isOpen, onClose]);
 
-  const extractWorkerId = (rawText: string): string => {
+  const extractPayload = (rawText: string): { id: string; token?: string } => {
     const trimmed = rawText.trim();
     try {
       const parsed = JSON.parse(trimmed);
-      if (parsed && parsed.id) return String(parsed.id);
+      if (parsed && (parsed.id || parsed.token)) {
+        return { id: String(parsed.id || ''), token: parsed.token };
+      }
     } catch {}
     const match = trimmed.match(/#?LMS-IND-\d+/i);
     if (match) {
-      return match[0].startsWith('#') ? match[0] : `#${match[0]}`;
+      return { id: match[0].startsWith('#') ? match[0] : `#${match[0]}` };
+    }
+    if (trimmed.includes('verify=')) {
+      const seg = trimmed.split('verify=').pop()?.split('&')[0] || '';
+      return { id: decodeURIComponent(seg) };
     }
     if (trimmed.includes('/verify/')) {
       const seg = trimmed.split('/verify/').pop() || '';
-      return decodeURIComponent(seg);
+      return { id: decodeURIComponent(seg) };
     }
-    return trimmed;
+    return { id: trimmed };
   };
 
   const scanFrame = () => {
@@ -71,10 +83,10 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
         });
 
         if (code && code.data) {
-          const decodedId = extractWorkerId(code.data);
-          setManualCode(decodedId);
+          const decoded = extractPayload(code.data);
+          setManualCode(decoded.id || 'SIGNED_QR');
           stopCamera();
-          handleVerify(decodedId);
+          handleVerify(decoded.id, decoded.token);
           return;
         }
       }
@@ -119,16 +131,18 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
     setCameraActive(false);
   };
 
-  const handleVerify = async (codeToVerify: string) => {
+  const handleVerify = async (codeToVerify: string, signedToken?: string) => {
     const cleanId = (codeToVerify || manualCode).trim();
-    if (!cleanId) {
+    if (!cleanId && !signedToken) {
       showToast('⚠️ Please enter or scan a valid worker ID');
       return;
     }
 
     setVerifying(true);
     try {
-      const res = await api.verifyPassport(cleanId);
+      const res = signedToken
+        ? await api.verifyPassportToken(signedToken)
+        : await api.verifyPassport(cleanId);
       setVerifying(false);
 
       if (res.data?.valid) {
@@ -187,7 +201,12 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="QR Passport Scanner"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn"
+    >
       <div className="relative w-full max-w-md rounded-3xl bg-white dark:bg-[#161724] border border-slate-200 dark:border-white/15 p-5 sm:p-6 text-slate-900 dark:text-white shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         
         {/* Header */}
@@ -201,6 +220,7 @@ export const CameraScannerModal: React.FC<CameraScannerModalProps> = ({
           </div>
           <button
             onClick={onClose}
+            aria-label="Close QR scanner"
             className="w-8 h-8 rounded-full bg-slate-100 dark:bg-white/10 flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
           >
             <span className="mat-icon text-base">close</span>

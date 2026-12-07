@@ -51,7 +51,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/85 backdrop-blur-md animate-fadeIn">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Select Primary Trade"
+      onKeyDown={(e) => e.key === 'Escape' && onClose()}
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 dark:bg-black/85 backdrop-blur-md animate-fadeIn"
+    >
       <div className="relative w-full max-w-lg rounded-3xl bg-white dark:bg-[#161724] border border-slate-200 dark:border-white/15 p-5 sm:p-6 text-slate-900 dark:text-white shadow-2xl max-h-[90vh] overflow-y-auto no-scrollbar space-y-4">
         
         <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-white/10">

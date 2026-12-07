@@ -91,4 +91,47 @@ router.post('/proofs/:id/review', async (req, res) => {
         res.status(500).json({ error: 'Failed to review proof submission' });
     }
 });
+// POST /api/v1/supervisor/toolbox-talk (Log Morning Toolbox Talk batch attendance)
+router.post('/toolbox-talk', async (req, res) => {
+    try {
+        const { supervisorName, topic, siteLocation, workerIds } = req.body;
+        if (!topic || !Array.isArray(workerIds) || workerIds.length === 0) {
+            res.status(400).json({ error: 'topic and at least 1 workerId are required' });
+            return;
+        }
+        const log = await prisma.toolboxTalkLog.create({
+            data: {
+                supervisorName: supervisorName || 'Site Supervisor',
+                topic,
+                siteLocation: siteLocation || 'Main Site',
+                workerIds: JSON.stringify(workerIds),
+                workerCount: workerIds.length
+            }
+        });
+        res.status(201).json({
+            success: true,
+            message: `Toolbox Talk logged for ${workerIds.length} workers!`,
+            log: { ...log, workerIds }
+        });
+    }
+    catch (err) {
+        res.status(500).json({ error: 'Failed to log toolbox talk' });
+    }
+});
+// GET /api/v1/supervisor/toolbox-talks
+router.get('/toolbox-talks', async (_req, res) => {
+    try {
+        const logs = await prisma.toolboxTalkLog.findMany({
+            orderBy: { createdAt: 'desc' },
+            take: 25
+        });
+        res.json(logs.map(l => ({
+            ...l,
+            workerIds: JSON.parse(l.workerIds || '[]')
+        })));
+    }
+    catch (err) {
+        res.status(500).json({ error: 'Failed to fetch toolbox talk logs' });
+    }
+});
 export const supervisorRouter = router;

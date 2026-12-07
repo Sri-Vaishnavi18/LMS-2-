@@ -130,3 +130,21 @@ model ProofSubmission {
 
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
+
+model AnalyticsEvent {
+  id        String   @id @default(uuid())
+  eventName String
+  userId    String?
+  metadata  String?
+  createdAt DateTime @default(now())
+}
+
+model ToolboxTalkLog {
+  id             String   @id @default(uuid())
+  supervisorName String   @default("Site Supervisor")
+  topic          String
+  siteLocation   String   @default("Main Site")
+  workerIds      String   // JSON array of worker ID numbers
+  workerCount    Int
+  createdAt      DateTime @default(now())
+}

@@ -3,6 +3,7 @@ import { UserProfile, SkillTrack } from '../types';
 import { SKILL_TRACKS } from '../data/skillTracks';
 import { getUserTrackProgress } from '../hooks/useAuth';
 import { api } from '../services/api';
+import { cacheGet, cacheSet } from '../services/offlineCache';
 
 interface CoursesViewProps {
   user: UserProfile;
@@ -14,8 +15,18 @@ export const CoursesView: React.FC<CoursesViewProps> = ({ user, onSelectTrack })
   const [tracks, setTracks] = useState<SkillTrack[]>(SKILL_TRACKS);
 
   useEffect(() => {
+    cacheGet<SkillTrack[]>('offline_tracks').then(cached => {
+      if (cached && cached.length > 0) {
+        const roleFiltered = cached.filter(
+          tr => !tr.tradeId || tr.tradeId === 'all' || tr.tradeId === user.tradeId || user.role === 'admin'
+        );
+        setTracks(roleFiltered.length > 0 ? roleFiltered : cached);
+      }
+    });
+
     api.getTracks().then(res => {
       if (res.data && Array.isArray(res.data) && res.data.length > 0) {
+        cacheSet('offline_tracks', res.data);
         // Filter/prioritize tracks matching user's trade or universal ('all')
         const roleFiltered = res.data.filter(
           tr => !tr.tradeId || tr.tradeId === 'all' || tr.tradeId === user.tradeId || user.role === 'admin'

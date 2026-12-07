@@ -326,5 +326,53 @@ export const api = {
     return request<{ success: boolean }>(`/admin/shorts/${id}`, {
       method: 'DELETE'
     });
+  },
+
+  // Server-Side XP Integrity
+  async completeStepServer(trackId: string, action: 'checklist' | 'quiz' | 'lesson' | 'short_quiz', progress?: number) {
+    const res = await request<{ success: boolean; xpAwarded: number; user: any }>('/learning/complete-step', {
+      method: 'POST',
+      body: JSON.stringify({ trackId, action, progress })
+    });
+    return {
+      ...res,
+      user: res.data?.user ? normalizeUserProfile(res.data.user) : null
+    };
+  },
+
+  // Cryptographically Signed Skill Passports
+  async signPassport(idNumber: string) {
+    return request<{ success: boolean; token: string }>(`/passport/sign/${encodeURIComponent(idNumber)}`);
+  },
+
+  async verifyPassportToken(token: string) {
+    return request<any>('/passport/verify-token', {
+      method: 'POST',
+      body: JSON.stringify({ token })
+    });
+  },
+
+  // Supervisor Morning Toolbox Talk
+  async logToolboxTalk(payload: { supervisorName?: string; topic: string; siteLocation?: string; workerIds: string[] }) {
+    return request<{ success: boolean; message: string; log: any }>('/supervisor/toolbox-talk', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+  },
+
+  async getToolboxTalks() {
+    return request<any[]>('/supervisor/toolbox-talks');
+  },
+
+  // Funnel Analytics Events
+  async trackEvent(eventName: string, metadata?: Record<string, any>) {
+    return request<{ success: boolean }>('/events', {
+      method: 'POST',
+      body: JSON.stringify({ eventName, metadata })
+    }).catch(() => ({ data: null, error: null, isOffline: true }));
+  },
+
+  async getEventsSummary() {
+    return request<{ totalEvents: number; funnel: Record<string, number>; recent: any[] }>('/events/summary');
   }
 };

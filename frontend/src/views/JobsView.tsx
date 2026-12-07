@@ -68,6 +68,7 @@ export const JobsView: React.FC<JobsViewProps> = ({ user, showToast }) => {
     try {
       const res = await api.applyJob(jobId);
       if (res.data?.success) {
+        api.trackEvent('job_applied_verified', { jobId, company });
         showToast(res.data.message || `🎉 Application saved for ${company}!`);
         return;
       }

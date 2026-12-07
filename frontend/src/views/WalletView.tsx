@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import QRCode from 'qrcode';
 import { UserProfile } from '../types';
-import { QRModal } from '../components/modals/QRModal';
-import { CameraScannerModal } from '../components/modals/CameraScannerModal';
 import { api } from '../services/api';
 import { saveUserToDB } from '../hooks/useAuth';
 import { triggerHaptic } from '../services/native';
+
+const QRModal = lazy(() => import('../components/modals/QRModal').then(m => ({ default: m.QRModal })));
+const CameraScannerModal = lazy(() => import('../components/modals/CameraScannerModal').then(m => ({ default: m.CameraScannerModal })));
 
 interface WalletViewProps {
   user: UserProfile;
@@ -87,8 +88,9 @@ export const WalletView: React.FC<WalletViewProps> = ({ user, setUser, showToast
   };
 
   const handleWhatsAppShare = () => {
-    const verifyUrl = `http://localhost:5000/api/v1/passport/verify/${encodeURIComponent(user.idNumber)}`;
+    const verifyUrl = `${window.location.origin}/?verify=${encodeURIComponent(user.idNumber)}`;
     const msg = `✅ *Verified Skill Passport (LMS)*\nName: *${user.name}*\nTrade: *${user.trade}*\nLevel: *${user.level || 'NSQF Certified'}*\nSkill ID: *${user.idNumber}*\nSafety Score: *${user.safetyScore}%*\nVerify: ${verifyUrl}`;
+    api.trackEvent('qr_passport_shared', { channel: 'whatsapp_wallet', idNumber: user.idNumber });
     window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
     showToast('📲 Sharing Skill Passport on WhatsApp!');
   };
@@ -249,27 +251,34 @@ export const WalletView: React.FC<WalletViewProps> = ({ user, setUser, showToast
       </div>
 
       {/* Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
         <button
           onClick={() => setQrModal(true)}
-          className="py-3 px-4 rounded-2xl bg-brand-primary text-white font-bold text-xs flex items-center justify-center gap-2"
+          className="py-3 px-3 rounded-2xl bg-brand-primary text-white font-bold text-xs flex items-center justify-center gap-1.5"
         >
           <span className="mat-icon text-base">qr_code</span>
-          <span>Show Full QR Code</span>
+          <span>Full QR</span>
         </button>
         <button
           onClick={handleWhatsAppShare}
-          className="py-3 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5"
+          className="py-3 px-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md flex items-center justify-center gap-1.5"
         >
           <span className="mat-icon text-base">share</span>
-          <span>Share on WhatsApp</span>
+          <span>WhatsApp</span>
         </button>
         <button
           onClick={handleDownloadCard}
-          className="py-3 px-4 rounded-2xl bg-slate-100 dark:bg-white/10 font-bold text-xs text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5"
+          className="py-3 px-3 rounded-2xl bg-slate-100 dark:bg-white/10 font-bold text-xs text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5"
         >
           <span className="mat-icon text-base">download</span>
-          <span>Download Card (PNG)</span>
+          <span>Save PNG</span>
+        </button>
+        <button
+          onClick={() => window.print()}
+          className="py-3 px-3 rounded-2xl bg-slate-100 dark:bg-white/10 font-bold text-xs text-slate-700 dark:text-slate-300 flex items-center justify-center gap-1.5"
+        >
+          <span className="mat-icon text-base">print</span>
+          <span>Print PDF</span>
         </button>
       </div>
 
@@ -334,8 +343,10 @@ export const WalletView: React.FC<WalletViewProps> = ({ user, setUser, showToast
         </div>
       )}
 
-      <QRModal user={user} isOpen={qrModal} onClose={() => setQrModal(false)} showToast={showToast} />
-      <CameraScannerModal isOpen={scannerOpen} onClose={() => setScannerOpen(false)} showToast={showToast} />
+      <Suspense fallback={null}>
+        {qrModal && <QRModal user={user} isOpen={qrModal} onClose={() => setQrModal(false)} showToast={showToast} />}
+        {scannerOpen && <CameraScannerModal isOpen={scannerOpen} onClose={() => setScannerOpen(false)} showToast={showToast} />}
+      </Suspense>
     </div>
   );
 };

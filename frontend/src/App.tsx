@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
+import React, { useState, lazy, Suspense } from 'react';
 import { useAuth } from './hooks/useAuth';
 import { useTheme } from './hooks/useTheme';
 import { useAudioTTS } from './hooks/useAudioTTS';
 import { getTranslations } from './i18n/translations';
 import { SkillTrack } from './types';
+import { SKILL_TRACKS } from './data/skillTracks';
+import { api } from './services/api';
 
 import { TopDeviceBar } from './components/common/TopDeviceBar';
 import { DesktopSidebar } from './components/common/DesktopSidebar';
@@ -17,11 +19,13 @@ import { WorkerToolkitModal } from './components/modals/WorkerToolkitModal';
 import { HomeView } from './views/HomeView';
 import { ShortsView } from './views/ShortsView';
 import { CoursesView } from './views/CoursesView';
-import { WalletView } from './views/WalletView';
 import { JobsView } from './views/JobsView';
-import { SupervisorView } from './views/SupervisorView';
-import { AdminView } from './views/AdminView';
 import { LoginPage } from './views/LoginPage';
+
+const WalletView = lazy(() => import('./views/WalletView').then(m => ({ default: m.WalletView })));
+const SupervisorView = lazy(() => import('./views/SupervisorView').then(m => ({ default: m.SupervisorView })));
+const AdminView = lazy(() => import('./views/AdminView').then(m => ({ default: m.AdminView })));
+const PublicVerifyView = lazy(() => import('./views/PublicVerifyView').then(m => ({ default: m.PublicVerifyView })));
 
 export function App() {
   const [lang, setLang] = useState('en');
@@ -30,6 +34,14 @@ export function App() {
   const [toolkitOpen, setToolkitOpen] = useState(false);
   const [activeTrackModal, setActiveTrackModal] = useState<SkillTrack | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [publicVerifyId, setPublicVerifyId] = useState<string | null>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return params.get('verify');
+    } catch {
+      return null;
+    }
+  });
 
   const { theme, toggleTheme } = useTheme();
   const { speak } = useAudioTTS(lang);
@@ -53,6 +65,21 @@ export function App() {
     setTimeout(() => setToast(null), 3500);
   };
 
+  // Zero-Login Public Employer Verification Route (?verify=#LMS-IND-XXXXX)
+  if (publicVerifyId) {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-xs">Loading verification...</div>}>
+        <PublicVerifyView
+          idNumber={publicVerifyId}
+          onGoToLogin={() => {
+            setPublicVerifyId(null);
+            window.history.replaceState({}, '', window.location.pathname);
+          }}
+        />
+      </Suspense>
+    );
+  }
+
   // If not logged in, display full Gateway LoginPage
   if (!isLoggedIn) {
     return (
@@ -62,10 +89,15 @@ export function App() {
         theme={theme}
         toggleTheme={toggleTheme}
         t={t}
-        onLoginSuccess={(authedUser) => {
+        onLoginSuccess={(authedUser, isNewUser) => {
           login(authedUser);
           if (authedUser.role === 'admin') {
             setActiveTab('admin');
+          } else if (isNewUser) {
+            api.trackEvent('onboarding_completed', { tradeId: authedUser.tradeId });
+            const matchedTrack =
+              SKILL_TRACKS.find(tr => tr.id === authedUser.activeCourse?.id) || SKILL_TRACKS[0];
+            setActiveTrackModal(matchedTrack);
           }
         }}
         showToast={showToast}
@@ -135,13 +167,23 @@ export function App() {
             />
           )}
 
-          {activeTab === 'wallet' && (
-            <WalletView
-              user={user}
-              setUser={setUser}
-              showToast={showToast}
-            />
-          )}
+          <Suspense fallback={<div className="p-8 text-center text-xs text-slate-400">Loading module...</div>}>
+            {activeTab === 'wallet' && (
+              <WalletView
+                user={user}
+                setUser={setUser}
+                showToast={showToast}
+              />
+            )}
+
+            {activeTab === 'supervisor' && (
+              <SupervisorView showToast={showToast} />
+            )}
+
+            {activeTab === 'admin' && (
+              <AdminView showToast={showToast} />
+            )}
+          </Suspense>
 
           {activeTab === 'jobs' && (
             <JobsView
@@ -149,14 +191,6 @@ export function App() {
               onAwardXP={awardXP}
               showToast={showToast}
             />
-          )}
-
-          {activeTab === 'supervisor' && (
-            <SupervisorView showToast={showToast} />
-          )}
-
-          {activeTab === 'admin' && (
-            <AdminView showToast={showToast} />
           )}
         </main>
       </div>

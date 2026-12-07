@@ -12,6 +12,12 @@ interface AdminViewProps {
 export const AdminView: React.FC<AdminViewProps> = ({ showToast }) => {
   const [activeSubTab, setActiveSubTab] = useState<'courses' | 'videos'>('courses');
   const [stats, setStats] = useState({ users: 0, tracks: SKILL_TRACKS.length, shorts: SHORTS_DATA.length, jobs: 0, pendingProofs: 0 });
+  const [funnel, setFunnel] = useState<Record<string, number>>({
+    onboarding_completed: 0,
+    sop_checklist_completed: 0,
+    qr_passport_shared: 0,
+    job_applied_verified: 0
+  });
   const [tracks, setTracks] = useState<SkillTrack[]>(SKILL_TRACKS);
   const [shorts, setShorts] = useState<ShortVideo[]>(SHORTS_DATA);
 
@@ -42,15 +48,17 @@ export const AdminView: React.FC<AdminViewProps> = ({ showToast }) => {
   const [submitting, setSubmitting] = useState(false);
 
   const loadAdminData = async () => {
-    const [statsRes, tracksRes, shortsRes] = await Promise.all([
+    const [statsRes, tracksRes, shortsRes, eventsRes] = await Promise.all([
       api.getAdminStats(),
       api.getTracks(),
-      api.getShorts()
+      api.getShorts(),
+      api.getEventsSummary()
     ]);
 
     if (statsRes.data) setStats(statsRes.data);
     if (tracksRes.data && tracksRes.data.length > 0) setTracks(tracksRes.data);
     if (shortsRes.data && shortsRes.data.length > 0) setShorts(shortsRes.data);
+    if (eventsRes.data?.funnel) setFunnel(eventsRes.data.funnel);
   };
 
   useEffect(() => {
@@ -220,6 +228,29 @@ export const AdminView: React.FC<AdminViewProps> = ({ showToast }) => {
         <div className="p-4 rounded-xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08]">
           <span className="text-xs text-slate-500 dark:text-slate-400 block">Pending Site Proofs</span>
           <span className="font-headline font-semibold text-2xl text-amber-600 dark:text-amber-400 tabular-nums">{stats.pendingProofs}</span>
+        </div>
+      </div>
+
+      {/* Funnel Analytics Card */}
+      <div className="p-4 rounded-xl bg-white dark:bg-surface-dark-card border border-slate-200 dark:border-white/[0.08] space-y-2.5">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-brand-primary">Core Worker Funnel Metrics</span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5">
+            <span className="text-slate-500 block">Onboarded</span>
+            <span className="font-headline font-bold text-base tabular-nums">{funnel.onboarding_completed || 0}</span>
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5">
+            <span className="text-slate-500 block">SOPs Completed</span>
+            <span className="font-headline font-bold text-base tabular-nums">{funnel.sop_checklist_completed || 0}</span>
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5">
+            <span className="text-slate-500 block">QR Shared</span>
+            <span className="font-headline font-bold text-base tabular-nums">{funnel.qr_passport_shared || 0}</span>
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/5">
+            <span className="text-slate-500 block">Verified Jobs Applied</span>
+            <span className="font-headline font-bold text-base tabular-nums">{funnel.job_applied_verified || 0}</span>
+          </div>
         </div>
       </div>
 
