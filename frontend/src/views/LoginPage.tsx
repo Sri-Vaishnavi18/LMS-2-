@@ -26,9 +26,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 }) => {
   const [authMode, setAuthMode] = useState<'login' | 'register' | 'admin'>('login');
 
-  // Admin Login State
+  // Admin Login & Registration State
+  const [adminSubMode, setAdminSubMode] = useState<'login' | 'register'>('login');
   const [adminUsername, setAdminUsername] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
+  const [adminRegName, setAdminRegName] = useState('');
+  const [adminRegPhone, setAdminRegPhone] = useState('');
+  const [adminRegPassword, setAdminRegPassword] = useState('');
+  const [adminRegConfirmPassword, setAdminRegConfirmPassword] = useState('');
+  const [adminRegCity, setAdminRegCity] = useState('New Delhi');
   const [adminError, setAdminError] = useState<string | null>(null);
   
   // Existing Login State
@@ -319,14 +325,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </button>
         </div>
 
-        {/* TAB 3: ADMIN LOGIN */}
-        {authMode === 'admin' && (
+        {/* TAB 3: ADMIN LOGIN & NEW ADMIN REGISTRATION */}
+        {authMode === 'admin' && adminSubMode === 'login' && (
           <form
             onSubmit={async (e) => {
               e.preventDefault();
               setAdminError(null);
               if (!adminUsername.trim() || !adminPassword) {
-                setAdminError('Please enter admin username and password.');
+                setAdminError('Please enter admin username/phone and password.');
                 return;
               }
               setIsSubmitting(true);
@@ -334,32 +340,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               setIsSubmitting(false);
 
               if (res.user) {
-                showToast('Signed in as Platform Admin.');
+                saveUserToDB({ ...res.user, password: adminPassword });
+                showToast(`Welcome, ${res.user.name}!`);
                 onLoginSuccess(res.user);
                 return;
               }
 
-              if (res.isOffline && (adminUsername.trim().toLowerCase() === 'admin' || adminUsername.trim() === '9999999999') && adminPassword === 'admin123') {
-                onLoginSuccess({
-                  name: 'Platform Admin',
-                  initials: 'PA',
-                  phone: '9999999999',
-                  trade: 'Administrator',
-                  tradeId: 'all',
-                  idNumber: '#LMS-ADM-00001',
-                  city: 'New Delhi',
-                  level: 'System Admin',
-                  role: 'admin',
-                  xp: 0,
-                  xpMax: 1000,
-                  streak: 1,
-                  safetyScore: 100,
-                  hours: 0,
-                  trackProgress: {},
-                  badges: []
-                });
-                showToast('Signed in as Admin (Offline preview mode).');
-                return;
+              if (res.isOffline) {
+                const cleanPhone = adminUsername.trim().replace(/[^0-9]/g, '').slice(-10);
+                const localAdmin = cleanPhone ? findUserByPhone(cleanPhone) : null;
+                if (localAdmin && localAdmin.role === 'admin' && localAdmin.password === adminPassword) {
+                  onLoginSuccess(localAdmin);
+                  showToast(`Welcome, ${localAdmin.name}! (Offline Mode)`);
+                  return;
+                }
               }
 
               setAdminError(res.error || 'Invalid admin credentials.');
@@ -382,13 +376,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             <div>
               <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-1.5">
-                Admin Username or Phone
+                Admin Username or Mobile Number
               </label>
               <input
                 type="text"
                 value={adminUsername}
-                onChange={e => setAdminUsername(e.target.value)}
-                placeholder="admin or 9999999999"
+                onChange={e => { setAdminUsername(e.target.value); setAdminError(null); }}
+                placeholder="Enter admin username or 10-digit phone"
                 className="w-full bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-primary"
               />
             </div>
@@ -400,14 +394,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <input
                 type="password"
                 value={adminPassword}
-                onChange={e => setAdminPassword(e.target.value)}
+                onChange={e => { setAdminPassword(e.target.value); setAdminError(null); }}
                 placeholder="Enter admin password"
                 className="w-full bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-primary"
               />
-            </div>
-
-            <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-white/[0.04] border border-slate-200 dark:border-white/[0.08] text-[11px] text-slate-500 dark:text-slate-400">
-              Demo Admin Credentials: <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">admin</span> / <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">admin123</span>
             </div>
 
             <button
@@ -416,6 +406,191 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               className="w-full py-3 rounded-lg bg-brand-primary hover:bg-brand-primary-dark text-white font-headline font-semibold text-sm transition-colors disabled:opacity-50"
             >
               {isSubmitting ? 'Signing in...' : 'Sign In to Admin Portal'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { setAdminSubMode('register'); setAdminError(null); }}
+              className="w-full text-center text-xs font-bold text-brand-primary hover:underline pt-1"
+            >
+              New Admin? Create an Admin Account →
+            </button>
+          </form>
+        )}
+
+        {/* TAB 3B: CREATE NEW ADMIN ACCOUNT */}
+        {authMode === 'admin' && adminSubMode === 'register' && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setAdminError(null);
+              const trimmedName = adminRegName.trim();
+              const cleanPhone = adminRegPhone.replace(/[^0-9]/g, '').slice(-10);
+
+              if (!trimmedName) {
+                setAdminError('Please enter admin full name.');
+                return;
+              }
+              if (cleanPhone.length < 10) {
+                setAdminError('Please enter a valid 10-digit mobile number.');
+                return;
+              }
+              if (adminRegPassword.length < 4) {
+                setAdminError('Password must be at least 4 characters long.');
+                return;
+              }
+              if (adminRegPassword !== adminRegConfirmPassword) {
+                setAdminError('Passwords do not match.');
+                return;
+              }
+
+              setIsSubmitting(true);
+              const res = await api.adminRegister({
+                name: trimmedName,
+                phone: cleanPhone,
+                password: adminRegPassword,
+                city: adminRegCity.trim() || 'New Delhi'
+              });
+              setIsSubmitting(false);
+
+              if (res.user) {
+                saveUserToDB({ ...res.user, password: adminRegPassword });
+                onLoginSuccess(res.user);
+                showToast(`Admin account created for ${res.user.name}!`);
+                return;
+              }
+
+              if (res.isOffline) {
+                const existing = findUserByPhone(cleanPhone);
+                if (existing) {
+                  setAdminError(`An account already exists for +91 ${cleanPhone}.`);
+                  return;
+                }
+                const parts = trimmedName.split(' ').filter(Boolean);
+                const initials = parts.length > 1
+                  ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+                  : trimmedName.slice(0, 2).toUpperCase();
+
+                const offlineAdmin: UserProfile = {
+                  name: trimmedName,
+                  initials,
+                  phone: cleanPhone,
+                  password: adminRegPassword,
+                  trade: 'Administrator',
+                  tradeId: 'all',
+                  idNumber: '#LMS-ADM-' + Math.floor(10000 + Math.random() * 90000),
+                  city: adminRegCity.trim() || 'New Delhi',
+                  level: 'System Admin',
+                  role: 'admin',
+                  xp: 0,
+                  xpMax: 1000,
+                  streak: 1,
+                  safetyScore: 100,
+                  hours: 0,
+                  trackProgress: {},
+                  badges: []
+                };
+                saveUserToDB(offlineAdmin);
+                onLoginSuccess(offlineAdmin);
+                showToast(`Admin account created for ${trimmedName}! (Offline Mode)`);
+                return;
+              }
+
+              setAdminError(res.error || 'Failed to create admin account.');
+            }}
+            className="space-y-3.5"
+          >
+            <div className="pb-2 border-b border-slate-100 dark:border-white/[0.08]">
+              <h3 className="font-headline font-semibold text-lg text-slate-900 dark:text-white">Create New Admin</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Register a new administrator account to manage courses and training videos.
+              </p>
+            </div>
+
+            {adminError && (
+              <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center gap-2">
+                <span className="mat-icon text-lg shrink-0">error</span>
+                <span>{adminError}</span>
+              </div>
+            )}
+
+            <div>
+              <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-1">Admin Full Name</label>
+              <input
+                type="text"
+                value={adminRegName}
+                onChange={e => { setAdminRegName(e.target.value); setAdminError(null); }}
+                placeholder="Enter full name"
+                className="w-full bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-primary"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-1">Mobile Number</label>
+                <div className="flex items-center bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3">
+                  <span className="text-xs font-bold text-slate-500 mr-2">+91</span>
+                  <input
+                    type="tel"
+                    maxLength={10}
+                    value={adminRegPhone}
+                    onChange={e => { setAdminRegPhone(e.target.value); setAdminError(null); }}
+                    placeholder="10-digit mobile"
+                    className="w-full bg-transparent py-2.5 text-sm font-mono focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-1">City / Region</label>
+                <input
+                  type="text"
+                  value={adminRegCity}
+                  onChange={e => setAdminRegCity(e.target.value)}
+                  placeholder="City"
+                  className="w-full bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-primary"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-1">Create Password</label>
+                <input
+                  type="password"
+                  value={adminRegPassword}
+                  onChange={e => { setAdminRegPassword(e.target.value); setAdminError(null); }}
+                  placeholder="Min 4 characters"
+                  className="w-full bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-primary"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-slate-700 dark:text-slate-300 block mb-1">Confirm Password</label>
+                <input
+                  type="password"
+                  value={adminRegConfirmPassword}
+                  onChange={e => { setAdminRegConfirmPassword(e.target.value); setAdminError(null); }}
+                  placeholder="Re-enter password"
+                  className="w-full bg-slate-50 dark:bg-surface-dark-base border border-slate-200 dark:border-white/[0.08] rounded-lg px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:border-brand-primary"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-3 rounded-lg bg-brand-primary hover:bg-brand-primary-dark text-white font-headline font-semibold text-sm transition-colors disabled:opacity-50"
+            >
+              {isSubmitting ? 'Creating Admin...' : 'Create Admin Account'}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => { setAdminSubMode('login'); setAdminError(null); }}
+              className="w-full text-center text-xs font-bold text-brand-primary hover:underline pt-1"
+            >
+              Already have an Admin account? Sign In →
             </button>
           </form>
         )}

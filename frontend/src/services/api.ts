@@ -291,6 +291,18 @@ export const api = {
     return { user: null, error: res.error, isOffline: res.isOffline };
   },
 
+  async adminRegister(payload: { name: string; phone: string; password: string; city?: string }) {
+    const res = await request<{ success: boolean; token: string; user: any }>('/auth/admin-register', {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
+    if (res.data?.token && res.data?.user) {
+      setAuthToken(res.data.token);
+      return { user: normalizeUserProfile(res.data.user), error: null };
+    }
+    return { user: null, error: res.error, isOffline: res.isOffline };
+  },
+
   async getAdminStats() {
     return request<{ users: number; tracks: number; shorts: number; jobs: number; pendingProofs: number }>('/admin/stats');
   },

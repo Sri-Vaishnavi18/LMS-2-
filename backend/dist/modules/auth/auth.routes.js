@@ -40,25 +40,27 @@ function verifyPassword(password, storedHash) {
 /**
  * POST /api/v1/auth/admin-login
  * Body: { username: string, password: string }
- * Default demo admin: username "admin" or "9999999999", password "admin123"
  */
 router.post('/admin-login', async (req, res) => {
     const { username, password } = req.body;
     const cleanUser = (username || '').trim().toLowerCase();
+    const cleanPhone = cleanUser.replace(/[^0-9]/g, '').slice(-10);
     if (!cleanUser || !password) {
         res.status(400).json({ error: 'Admin username/phone and password are required' });
         return;
     }
-    // Ensure default admin account exists
-    const adminPhone = '9999999999';
-    let adminUser = await prisma.user.findUnique({
-        where: { phoneNumber: adminPhone },
-        include: { badges: true }
-    });
-    if (!adminUser) {
+    // Lookup admin by phone number, or fallback to default admin phone when username === 'admin'
+    const targetPhone = cleanUser === 'admin' ? '9999999999' : cleanPhone;
+    let adminUser = targetPhone
+        ? await prisma.user.findUnique({
+            where: { phoneNumber: targetPhone },
+            include: { badges: true }
+        })
+        : null;
+    if (!adminUser && cleanUser === 'admin') {
         adminUser = await prisma.user.create({
             data: {
-                phoneNumber: adminPhone,
+                phoneNumber: '9999999999',
                 passwordHash: hashPassword('admin123'),
                 name: 'Platform Admin',
                 initials: 'PA',
@@ -77,10 +79,13 @@ router.post('/admin-login', async (req, res) => {
             include: { badges: true }
         });
     }
-    const isIdentifierMatch = cleanUser === 'admin' || cleanUser === adminPhone;
+    if (!adminUser || adminUser.role !== 'admin') {
+        res.status(401).json({ error: 'No admin account found for that username or mobile number.' });
+        return;
+    }
     const isPasswordMatch = adminUser.passwordHash && verifyPassword(password, adminUser.passwordHash);
-    if (!isIdentifierMatch || !isPasswordMatch) {
-        res.status(401).json({ error: 'Invalid admin credentials. (Demo: admin / admin123)' });
+    if (!isPasswordMatch) {
+        res.status(401).json({ error: 'Invalid admin credentials. Please check and try again.' });
         return;
     }
     const token = jwt.sign({ userId: adminUser.id, phone: adminUser.phoneNumber, role: 'admin' }, JWT_SECRET, { expiresIn: '30d' });
@@ -92,6 +97,72 @@ router.post('/admin-login', async (req, res) => {
             ...safeUser,
             trackProgress: JSON.parse(adminUser.trackProgress || '{}'),
             activeCourse: adminUser.activeCourse ? JSON.parse(adminUser.activeCourse) : null
+        }
+    });
+});
+/**
+ * POST /api/v1/auth/admin-register
+ * Body: { name: string, phone: string, password: string, city?: string }
+ */
+router.post('/admin-register', async (req, res) => {
+    const { name, phone, password, city } = req.body;
+    const cleanPhone = (phone || '').replace(/[^0-9]/g, '').slice(-10);
+    if (!name || !name.trim()) {
+        res.status(400).json({ error: 'Admin full name is required' });
+        return;
+    }
+    if (!cleanPhone || cleanPhone.length < 10) {
+        res.status(400).json({ error: 'Valid 10-digit mobile number is required' });
+        return;
+    }
+    if (!password || typeof password !== 'string' || password.length < 4) {
+        res.status(400).json({ error: 'Password must be at least 4 characters long' });
+        return;
+    }
+    const existing = await prisma.user.findUnique({
+        where: { phoneNumber: cleanPhone }
+    });
+    if (existing) {
+        res.status(409).json({
+            error: `An account already exists for +91 ${cleanPhone} (${existing.name}). Please sign in instead.`
+        });
+        return;
+    }
+    const nameParts = name.trim().split(' ').filter(Boolean);
+    const initials = nameParts.length > 1
+        ? (nameParts[0][0] + nameParts[nameParts.length - 1][0]).toUpperCase()
+        : name.trim().slice(0, 2).toUpperCase();
+    const randomId = '#LMS-ADM-' + Math.floor(10000 + Math.random() * 90000);
+    const newAdmin = await prisma.user.create({
+        data: {
+            name: name.trim(),
+            initials,
+            phoneNumber: cleanPhone,
+            passwordHash: hashPassword(password),
+            trade: 'Administrator',
+            tradeId: 'all',
+            idNumber: randomId,
+            city: city || 'New Delhi',
+            level: 'System Admin',
+            role: 'admin',
+            xp: 0,
+            xpMax: 1000,
+            streak: 1,
+            safetyScore: 100,
+            hours: 0,
+            trackProgress: JSON.stringify({})
+        },
+        include: { badges: true }
+    });
+    const token = jwt.sign({ userId: newAdmin.id, phone: newAdmin.phoneNumber, role: 'admin' }, JWT_SECRET, { expiresIn: '30d' });
+    const { passwordHash: _ph, ...safeAdmin } = newAdmin;
+    res.status(201).json({
+        success: true,
+        token,
+        user: {
+            ...safeAdmin,
+            trackProgress: {},
+            activeCourse: null
         }
     });
 });
